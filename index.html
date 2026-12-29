@@ -34,7 +34,7 @@ const dark=mat(0x111824),gold=mat(0xf4bf58,.3,.55),steel=mat(0x647687,.28,.8),fl
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x101827));ground.rotation.x=-Math.PI/2;ground.position.y=-3;ground.receiveShadow=true;scene.add(ground);
 const arena=new THREE.Group();scene.add(arena);
 const W=22,D=16,halfW=W/2,halfD=D/2;
-const floorCutouts=[[-5.8,-4.1,2.6,2.2],[5.5,4.0,2.8,2.5],[0,0,2.4,2.4],[7.7,-5.4,2.0,2.2],[-8,5.3,2.0,2.2]];
+const floorCutouts=[[-5.8,-4.1,2.6,2.2],[5.5,4.0,2.8,2.5],[0,0,4.8,4.8],[7.7,-5.4,2.0,2.2],[-8,5.3,2.0,2.2]];
 function slab(x,z,w,d){
  const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2;
  const xs=[x0,x1],zs=[z0,z1];
@@ -57,8 +57,8 @@ function slab(x,z,w,d){
 // Floor is deliberately split into sections, leaving real holes in the platform.
 slab(-5.9,0,10.2,D);slab(5.9,0,10.2,D);slab(0,-5.7,2.0,4.6);slab(0,5.7,2.0,4.6);
 slab(-3.0,-5.7,4.0,4.6);slab(3.0,5.7,4.0,4.6);
-function hole(x,z,w,d){const rim=new THREE.Mesh(new THREE.BoxGeometry(w+.34,.18,d+.34),gold);rim.position.set(x,.06,z);arena.add(rim);const voidBox=new THREE.Mesh(new THREE.BoxGeometry(w-.06,.08,d-.06),mat(0x020407,1));voidBox.position.set(x,-.28,z);arena.add(voidBox);const visibleVoid=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,d-.08),new THREE.MeshBasicMaterial({color:0x020307,side:THREE.DoubleSide}));visibleVoid.rotation.x=-Math.PI/2;visibleVoid.position.set(x,.085,z);arena.add(visibleVoid);const glow=new THREE.PointLight(0xff5738,2,3);glow.position.set(x,-.1,z);arena.add(glow);return{x,z,w,d}}
-const holes=[hole(-5.8,-4.1,2.6,2.2),hole(5.5,4.0,2.8,2.5),hole(0,0,2.4,2.4),hole(7.7,-5.4,2.0,2.2),hole(-8,5.3,2.0,2.2)];
+function hole(x,z,w,d,showRim=true){if(showRim){const rim=new THREE.Mesh(new THREE.BoxGeometry(w+.34,.18,d+.34),gold);rim.position.set(x,.06,z);arena.add(rim)}const voidBox=new THREE.Mesh(new THREE.BoxGeometry(w-.06,.08,d-.06),mat(0x020407,1));voidBox.position.set(x,-.28,z);arena.add(voidBox);const visibleVoid=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,d-.08),new THREE.MeshBasicMaterial({color:0x020307,side:THREE.DoubleSide}));visibleVoid.rotation.x=-Math.PI/2;visibleVoid.position.set(x,.085,z);arena.add(visibleVoid);const glow=new THREE.PointLight(0xff5738,2,3);glow.position.set(x,-.1,z);arena.add(glow);return{x,z,w,d}}
+const holes=[hole(-5.8,-4.1,2.6,2.2),hole(5.5,4.0,2.8,2.5),hole(0,0,4.8,4.8,false),hole(7.7,-5.4,2.0,2.2),hole(-8,5.3,2.0,2.2)];
 // Open arena edge: no perimeter walls, rails, or corner posts.
 // Rotating grinders: spinning toothed wheels with a red danger light.
 const grinders=[];
