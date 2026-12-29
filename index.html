@@ -15,7 +15,7 @@
 .player-hud-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:104px;padding:7px 10px;border:1px solid #ffffff2b;border-radius:14px;background:linear-gradient(110deg,#101b2bed,#17283be8);box-shadow:0 5px 18px #0005;backdrop-filter:blur(9px)}
 .player-hud-card.me{border:1.5px solid #ffca54;background:linear-gradient(110deg,#44331bea,#202b3bed);box-shadow:0 0 0 1px #ffca5438,0 5px 18px #0006}
 .player-hud-card.dead{opacity:.42;filter:grayscale(1)}
-.player-model-preview{display:block;flex:none;width:82px;height:94px;border-radius:10px;background:linear-gradient(180deg,#26384c88,#0c142188);overflow:hidden}
+.player-model-preview{display:block;position:relative;flex:none;width:82px;height:94px;border-radius:10px;background:linear-gradient(180deg,#26384c88,#0c142188);overflow:hidden}
 .player-hud-info{flex:1;min-width:0;align-self:center}
 .player-hud-info strong{display:block;overflow:hidden;color:#fff;font-size:12px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
 .player-hud-info small{display:block;margin-top:5px;overflow:hidden;color:#bdc9d9;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
@@ -225,39 +225,51 @@ $('startOnline').onclick=async()=>{if(!roomCode){toast('참가 중인 방이 없
 function syncRemotePlayers(ps){for(const [id,p] of Object.entries(ps)){if(id===playerId)continue;let f=fighters.find(x=>x.netId===id);if(!f){f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;fighters.push(f)}f.targetX=p.x||0;f.targetZ=p.z||0;f.targetY=p.y||0;f.alive=p.alive!==false;if(!f.alive)scene.remove(f.g);else if(!scene.children.includes(f.g))scene.add(f.g);const display=p.nickname||p.character||'PLAYER';if(f.displayName!==display)setFighterName(f,display);f.name=display}for(const f of fighters){if(f.remote&&!ps[f.netId]){f.alive=false;scene.remove(f.g)}}}
 function startOnlineGame(ps){mode='multi';startMatch(8,1,true,ps)}
 let playerHudSignature='',playerPreviews=[];
-function disposePlayerPreviews(){for(const p of playerPreviews)p.renderer.dispose();playerPreviews=[]}
+function disposePlayerPreviews(){playerPreviews=[]}
 function escapeHudText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPlayerHud(){
  const el=$('playerHud');if(!el)return;
- if(!playing){el.style.display='none';if(playerPreviews.length)disposePlayerPreviews();playerHudSignature='';return}
+ if(!playing){el.style.display='none';disposePlayerPreviews();playerHudSignature='';return}
  const list=[...fighters].sort((a,b)=>Number(b.netId===playerId)-Number(a.netId===playerId));
  const alive=list.filter(f=>f.alive).length;
  const html='<div class="player-hud-heading">FIGHTERS <span>'+alive+'/'+list.length+' ALIVE</span></div>'+list.map((f,i)=>{
   const character=f.character||'PLAYER',own=f.netId===playerId||f.player,display=f.displayName||(own?nickname:character);
-  return '<div class="player-hud-card'+(own?' me':'')+(f.alive?'':' dead')+'"><canvas class="player-model-preview" data-model-index="'+i+'"></canvas><span class="player-hud-info"><strong>'+escapeHudText(display)+'</strong><small>'+escapeHudText(character)+' · '+(f.alive?'생존':'탈락')+'</small></span>'+(own?'<span class="player-hud-tag">YOU</span>':'')+'</div>';
+  return '<div class="player-hud-card'+(own?' me':'')+(f.alive?'':' dead')+'"><div class="player-model-preview" data-model-index="'+i+'"></div><span class="player-hud-info"><strong>'+escapeHudText(display)+'</strong><small>'+escapeHudText(character)+' · '+(f.alive?'생존':'탈락')+'</small></span>'+(own?'<span class="player-hud-tag">YOU</span>':'')+'</div>';
  }).join('');
  if(html!==playerHudSignature){
   disposePlayerPreviews();el.innerHTML=html;playerHudSignature=html;
   list.forEach((f,i)=>{
-   const canvas=el.querySelector('[data-model-index="'+i+'"]');if(!canvas)return;
-   try{
-    const previewScene=new THREE.Scene();previewScene.background=null;
-    previewScene.add(new THREE.HemisphereLight(0xe4f2ff,0x344052,2.2));
-    const key=new THREE.DirectionalLight(0xffe2bf,2.5);key.position.set(-2,4,4);previewScene.add(key);
-    const rim=new THREE.DirectionalLight(0x78bfff,1.2);rim.position.set(2,2,-3);previewScene.add(rim);
-    const model=f.g.clone(true);model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1.02);
-    model.traverse(o=>{if(o.isSprite)o.visible=false;if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-    previewScene.add(model);
-    const previewCamera=new THREE.PerspectiveCamera(34,82/94,.1,30);previewCamera.position.set(0,1.42,4.7);previewCamera.lookAt(0,1.05,0);
-    const previewRenderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});previewRenderer.setPixelRatio(1);previewRenderer.setSize(82,94,false);previewRenderer.outputColorSpace=THREE.SRGBColorSpace;previewRenderer.toneMapping=THREE.ACESFilmicToneMapping;previewRenderer.toneMappingExposure=1.12;
-    playerPreviews.push({renderer:previewRenderer,scene:previewScene,camera:previewCamera,model,index:i});
-   }catch(err){console.warn('Character preview could not be created',err)}
+   const slot=el.querySelector('[data-model-index="'+i+'"]');if(!slot)return;
+   const previewScene=new THREE.Scene();
+   previewScene.add(new THREE.HemisphereLight(0xe4f2ff,0x344052,2.2));
+   const key=new THREE.DirectionalLight(0xffe2bf,2.5);key.position.set(-2,4,4);previewScene.add(key);
+   const rim=new THREE.DirectionalLight(0x78bfff,1.2);rim.position.set(2,2,-3);previewScene.add(rim);
+   const model=f.g.clone(true);model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1.02);
+   model.traverse(o=>{if(o.isSprite)o.visible=false;if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
+   previewScene.add(model);
+   const previewCamera=new THREE.PerspectiveCamera(34,1,.1,30);previewCamera.position.set(0,1.42,4.7);previewCamera.lookAt(0,1.05,0);
+   playerPreviews.push({slot,scene:previewScene,camera:previewCamera,model,index:i});
   });
  }
  el.style.display='flex';
 }
 function renderPlayerPreviews(time){
- for(const p of playerPreviews){p.model.rotation.y=Math.sin(time*.00065+p.index*.8)*.13;p.renderer.render(p.scene,p.camera)}
+ if(!playing||!playerPreviews.length)return;
+ const mainCanvas=renderer.domElement,mainRect=mainCanvas.getBoundingClientRect(),pixelRatio=renderer.getPixelRatio();
+ renderer.setScissorTest(true);renderer.autoClear=false;
+ for(const p of playerPreviews){
+  if(!p.slot.isConnected)continue;
+  const rect=p.slot.getBoundingClientRect();
+  if(rect.width<2||rect.height<2)continue;
+  const x=(rect.left-mainRect.left),y=mainCanvas.clientHeight-(rect.bottom-mainRect.top);
+  p.camera.aspect=rect.width/rect.height;p.camera.updateProjectionMatrix();
+  renderer.setViewport(x,y,rect.width,rect.height);renderer.setScissor(x,y,rect.width,rect.height);
+  renderer.clearDepth();
+  p.model.rotation.y=Math.sin(time*.00065+p.index*.8)*.13;
+  renderer.render(p.scene,p.camera);
+ }
+ renderer.setScissorTest(false);renderer.autoClear=true;
+ renderer.setViewport(0,0,mainCanvas.clientWidth,mainCanvas.clientHeight);
 }
 function setFighterName(f,label){f.displayName=label||'플레이어';if(f.nameTag){f.g.remove(f.nameTag);f.nameTag.material.map?.dispose();f.nameTag.material.dispose()}const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(8,15,27,.82)';ctx.beginPath();ctx.roundRect(8,8,496,112,30);ctx.fill();ctx.strokeStyle='rgba(255,202,84,.95)';ctx.lineWidth=6;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.displayName.slice(0,12),256,66);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.position.set(0,2.55,0);sprite.scale.set(2.1,.52,1);f.g.add(sprite);f.nameTag=sprite}
 function startMatch(count,level,online=false,ps={}){for(const f of fighters)scene.remove(f.g);fighters.length=0;const roster=online?Object.entries(ps):[[playerId,{character:chosenCharacter,x:-6,z:0}]];player=makeFighter(chosenCharacter,charColors[characterNames.indexOf(chosenCharacter)]||0xffbd4a,-6,0,true);player.netId=playerId;applyCharacter(player,chosenCharacter);setFighterName(player,nickname);player.g.visible=true;player.g.position.set(player.x,0,player.z);player.shadow.visible=true;fighters.push(player);if(online){for(const [id,p] of roster){if(id===playerId)continue;const f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;f.targetX=p.x||0;f.targetZ=p.z||0;applyCharacter(f,p.character);setFighterName(f,p.nickname||p.character||'플레이어');f.g.visible=true;f.g.position.set(f.x,0,f.z);f.shadow.visible=true;fighters.push(f)}}else{for(let i=0;i<count-1;i++){const a=i/count*Math.PI*2;const botName=characterNames[(i+1)%characterNames.length];const f=makeFighter(botName,charColors[(i+1)%charColors.length],Math.cos(a)*7,Math.sin(a)*5,false);applyCharacter(f,botName);setFighterName(f,botName);f.aiLevel=level;fighters.push(f)}}playing=true;playerHudSignature='';renderPlayerHud();$('overlay').style.display='none';$('mobileControls').style.display='block';$('status').textContent='ROUND 1 · '+fighters.length+' FIGHTERS';toast('FIGHT! 함정과 구멍을 조심하세요!')}
