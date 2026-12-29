@@ -1,95 +1,62 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#10151e"><title>RUMBLE CLUB — Pink Beam</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10151e"><title>RUMBLE CLUB 3D — Pink Beam</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111722;color:#fff;font-family:Inter,system-ui,Arial,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;padding:clamp(12px,2.5vw,26px);pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(18px,3vw,28px);font-weight:1000;letter-spacing:.12em;text-shadow:0 3px 20px #000}.logo span{color:#ffca54}.pill{padding:9px 14px;border:1px solid #ffffff2b;background:#101b2bc9;border-radius:12px;font-size:12px;color:#dbe6f5;backdrop-filter:blur(10px)}.bottom{display:flex;justify-content:space-between;align-items:end}.help{font-size:11px;line-height:1.8;color:#e0e9f5;text-shadow:0 2px 8px #000}.touch{display:none;gap:8px;pointer-events:auto}.touch button{width:54px;height:52px;border:1px solid #ffffff55;border-radius:14px;background:#18263bdc;color:white;font-size:18px;font-weight:900;touch-action:none}.touch .action{background:#b94d55dd}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(130deg,#0a101bdc,#1c2639c9)}.panel{width:min(490px,100%);padding:clamp(24px,5vw,40px);border:1px solid #ffffff32;border-radius:25px;background:linear-gradient(145deg,#26364bF2,#101722F5);box-shadow:0 25px 90px #000b;text-align:center;backdrop-filter:blur(16px)}.eyebrow{font-size:10px;letter-spacing:.3em;color:#ffca54;font-weight:900}.panel h1{font-size:clamp(42px,9vw,66px);line-height:.88;letter-spacing:-.06em;margin:18px 0}.panel h1 span{color:#ffca54}.panel p{font-size:13px;line-height:1.8;color:#b9c8da}.btn{border:0;border-radius:12px;padding:15px 22px;background:linear-gradient(100deg,#ffcf63,#ff8b54);color:#23180d;font-weight:1000;font-size:14px;cursor:pointer;margin-top:18px;width:100%}.sub{font-size:10px!important;color:#8192a8!important;margin-top:17px}#toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#0b1423eF;border:1px solid #ffcf6380;padding:10px 16px;border-radius:30px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
-@media(max-width:700px){.touch{display:flex}.help{max-width:48%;font-size:10px}.pill{font-size:10px;padding:8px}}
-</style></head><body>
-<canvas id="game"></canvas><div id="hud"><div class="top"><div class="logo">RUMBLE <span>CLUB</span></div><div class="pill" id="status">ROUND 1 · 4 FIGHTERS</div></div><div class="bottom"><div class="help">이동: A / D 또는 ← →<br>점프: W / ↑ · 펀치: J · 잡기/던지기: K<br>상대를 링 밖으로 밀어내세요!</div><div class="touch"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">↑</button><button class="action" data-key="j">펀치</button><button class="action" data-key="k">잡기</button></div></div></div>
-<div id="overlay"><div class="panel"><div class="eyebrow">PINK BEAM PRESENTS</div><h1>RUMBLE<br><span>CLUB</span></h1><p>말랑말랑한 파이터들이 펼치는 난장판 난투극!<br>주먹을 날리고, 붙잡고, 링 밖으로 날려버리세요.<br>마지막까지 경기장에 남는 사람이 승리합니다.</p><button class="btn" id="play">FIGHT! 게임 시작</button><p class="sub">WASD / 방향키 · J 펀치 · K 잡기 · 모바일 터치 지원</p></div></div><div id="toast"></div>
-<script>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101722;color:#fff;font-family:Inter,system-ui,Arial,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;padding:clamp(14px,2.5vw,28px);pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(19px,3vw,30px);font-weight:1000;letter-spacing:.12em;text-shadow:0 3px 20px #000}.logo span{color:#ffca54}.pill{padding:9px 14px;border:1px solid #ffffff35;background:#101b2bd9;border-radius:12px;font-size:12px;color:#dbe6f5;backdrop-filter:blur(10px)}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.help{font-size:12px;line-height:1.9;color:#e0e9f5;text-shadow:0 2px 8px #000}.help b{color:#ffcf63}.touch{display:none;gap:7px;pointer-events:auto;flex-wrap:wrap;justify-content:end;max-width:180px}.touch button{width:48px;height:46px;border:1px solid #ffffff55;border-radius:13px;background:#18263bdc;color:white;font-size:17px;font-weight:900;touch-action:none}.touch .action{background:#b94d55dd}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(130deg,#0a101bdc,#1c2639c9)}.panel{width:min(500px,100%);padding:clamp(24px,5vw,40px);border:1px solid #ffffff32;border-radius:25px;background:linear-gradient(145deg,#26364bf2,#101722f5);box-shadow:0 25px 90px #000b;text-align:center;backdrop-filter:blur(16px)}.eyebrow{font-size:10px;letter-spacing:.3em;color:#ffca54;font-weight:900}.panel h1{font-size:clamp(42px,9vw,66px);line-height:.88;letter-spacing:-.06em;margin:18px 0}.panel h1 span{color:#ffca54}.panel p{font-size:13px;line-height:1.8;color:#b9c8da}.btn{border:0;border-radius:12px;padding:15px 22px;background:linear-gradient(100deg,#ffcf63,#ff8b54);color:#23180d;font-weight:1000;font-size:14px;cursor:pointer;margin-top:18px;width:100%}.sub{font-size:11px!important;color:#a7b6c9!important;margin-top:16px}#toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#0b1423ef;border:1px solid #ffcf6380;padding:10px 16px;border-radius:30px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+@media(max-width:700px){.touch{display:flex}.help{max-width:55%;font-size:10px}.pill{font-size:10px;padding:8px}}
+</style>
+</head>
+<body>
+<div id="hud"><div class="top"><div class="logo">RUMBLE <span>CLUB 3D</span></div><div class="pill" id="status">ROUND 1 · 4 FIGHTERS</div></div><div class="bottom"><div class="help"><b>이동</b> WASD · <b>밀쳐내기</b> 마우스 클릭<br>클릭한 방향의 가까운 상대를 강하게 밀어냅니다.<br>경기장 밖으로 떨어지지 않도록 조심하세요!</div><div class="touch"><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="w">▲</button><button data-key="s">▼</button><button class="action" data-push="1">밀치기</button></div></div></div>
+<div id="overlay"><div class="panel"><div class="eyebrow">PINK BEAM PRESENTS · 3D ARENA</div><h1>RUMBLE<br><span>CLUB</span></h1><p>이제 경기장 안을 앞뒤·좌우로 자유롭게 움직일 수 있어요.<br>상대를 향해 마우스를 클릭해 강하게 밀쳐내세요!<br>마지막까지 링 위에 남는 파이터가 승리합니다.</p><button class="btn" id="play">FIGHT! 게임 시작</button><p class="sub">WASD 이동 · 마우스 클릭 밀쳐내기 · 모바일 터치 지원</p></div></div><div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
-const cv=document.getElementById('game'),c=cv.getContext('2d'),$=id=>document.getElementById(id);
-let W=0,H=0,D=1,last=0,playing=false,ended=false,round=1,shake=0,flash=0;
-const keys={},fighters=[],particles=[];let player;
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;c.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
-const floor=()=>H*.79,arenaL=()=>W*.16,arenaR=()=>W*.84;
-function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1300)}
-function makeFighter(x,color,name,ai=false){return{x,y:floor()-45,vx:0,vy:0,color,name,ai,face:ai?-1:1,hp:100,stun:0,punch:0,grab:0,held:null,heldBy:null,ground:true,alive:true,phase:rand(0,6),score:0}}
-function reset(){fighters.length=0;particles.length=0;player=makeFighter(W*.37,'#ffbd4a','YOU');fighters.push(player,makeFighter(W*.59,'#5bd3c7','MINT',true),makeFighter(W*.49,'#a68cff','VIOLET',true),makeFighter(W*.72,'#f07891','CORAL',true));playing=true;ended=false;$('overlay').style.display='none';$('status').textContent='ROUND '+round+' · 4 FIGHTERS';toast('FIGHT! 상대를 링 밖으로 밀어내세요')}
-$('play').onclick=reset;
-function burst(x,y,color,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-180,180),vy:rand(-220,30),life:rand(.25,.65),color,size:rand(2,5)})}
-function punch(f){if(!f.alive||f.stun>0||f.punch>0)return;f.punch=.28;f.face=f.face||1;let target=fighters.filter(o=>o!==f&&o.alive&&!o.heldBy&&Math.abs(o.x-f.x)<78&&Math.abs(o.y-f.y)<70).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];if(target){const dir=Math.sign(target.x-f.x)||f.face;target.vx+=dir*rand(260,390);target.vy-=rand(130,210);target.stun=.5;target.hp-=18;shake=5;burst(target.x,target.y-38,'#fff0bb',12);toast('WHAM!');if(target.hp<=0)target.stun=1.1}}
-function grab(f){if(!f.alive||f.stun>.15)return;if(f.held){const t=f.held;t.heldBy=null;t.vx=f.face*420;t.vy=-310;t.stun=.65;f.held=null;burst(t.x,t.y,'#ffe39a',10);toast('THROW!');return}const t=fighters.filter(o=>o!==f&&o.alive&&!o.heldBy&&Math.abs(o.x-f.x)<58&&Math.abs(o.y-f.y)<55).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];if(t){f.held=t;t.heldBy=f;t.grab=.3;toast('잡았다! K를 다시 눌러 던지기')}}
-function updateFighter(f,dt){
- if(!f.alive)return;
- f.phase+=dt*8;f.stun=Math.max(0,f.stun-dt);f.punch=Math.max(0,f.punch-dt);f.grab=Math.max(0,f.grab-dt);
- if(f.heldBy){const h=f.heldBy;f.x+=(h.x+h.face*29-f.x)*Math.min(1,dt*14);f.y+=(h.y-6-f.y)*Math.min(1,dt*14);f.vx=h.vx;f.vy=h.vy;return}
- if(f.held){f.held.x=f.x+f.face*30;f.held.y=f.y-6;f.held.vx=f.vx;f.held.vy=f.vy}
- let move=0;
- if(f.ai){const targets=fighters.filter(o=>o!==f&&o.alive&&!o.heldBy);let t=targets.sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];if(t){f.face=Math.sign(t.x-f.x)||f.face;const dist=Math.abs(t.x-f.x);if(dist>43)move=f.face;if(dist<65&&Math.random()<dt*1.4)punch(f);if(dist<43&&Math.random()<dt*.65)grab(f);if(f.x<arenaL()+60)move=1;if(f.x>arenaR()-60)move=-1}}
- else{move=(keys.a||keys.ArrowLeft?-1:0)+(keys.d||keys.ArrowRight?1:0);if(move)f.face=Math.sign(move);if((keys.w||keys.ArrowUp)&&f.ground){f.vy=-520;f.ground=false;burst(f.x,f.y+24,'#d5e3f0',5)}}
- if(f.stun<=0&&!f.heldBy){f.vx+=move*(f.ai?650:800)*dt;f.vx*=Math.pow(f.ground?.82:.985,dt*60);f.vx=clamp(f.vx,-290,290)}
- f.vy+=1250*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
- const ground=floor()-33;if(f.y>ground){f.y=ground;f.vy=0;f.ground=true}else f.ground=false;
- if(f.x<arenaL()-28||f.x>arenaR()+28){f.vx+=(f.x<arenaL()? -1:1)*40}
- if(f.y>H+100||f.x< -100||f.x>W+100){f.alive=false;if(f.heldBy)f.heldBy.held=null;burst(clamp(f.x,0,W),H*.8,f.color,20);toast(f.name+' OUT!')}
-}
-function update(dt){if(!playing)return;
- for(const f of fighters)updateFighter(f,dt);
- // collisions between soft-bodied fighters
- for(let i=0;i<fighters.length;i++)for(let j=i+1;j<fighters.length;j++){const a=fighters[i],b=fighters[j];if(!a.alive||!b.alive||a.held===b||b.held===a||a.heldBy===b||b.heldBy===a)continue;const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),min=37;if(dist<min&&dist>0){const push=(min-dist)*.5,sg=Math.sign(dx)||1;a.x-=sg*push;b.x+=sg*push;if(Math.abs(a.vx-b.vx)>160){const fast=a.vx>b.vx?a:b;fast.stun=Math.max(fast.stun,.18)}}}
- for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)particles.splice(i,1)}
- const alive=fighters.filter(f=>f.alive);$('status').textContent='ROUND '+round+' · '+alive.length+' FIGHTERS';
- if(!player.alive||alive.length===1){playing=false;ended=true;$('overlay').style.display='grid';$('overlay').querySelector('.eyebrow').textContent=player.alive?'CHAMPION!':'KNOCKED OUT';$('overlay').querySelector('h1').innerHTML=player.alive?'YOU ARE<br><span>THE BOSS</span>':'<span>GAME</span><br>OVER';$('overlay').querySelector('p').textContent=player.alive?'완벽한 승리! 링 위의 최강자가 됐어요.':'아쉽지만 탈락했어요. 다시 도전해 보세요!';$('play').textContent='다시 경기하기';}
-}
-function rounded(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
-function drawArena(){
- const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#34465b');bg.addColorStop(.6,'#202d3e');bg.addColorStop(1,'#101722');c.fillStyle=bg;c.fillRect(0,0,W,H);
- // stadium lights and crowd
- for(let i=0;i<18;i++){const x=i*W/17;c.fillStyle=i%2?'#43536a':'#394b61';c.fillRect(x,H*.27, W/22,H*.28);for(let j=0;j<4;j++)for(let k=0;k<3;k++){c.fillStyle=['#ffcf7a','#8ed9dc','#e58b9b','#b6a5ed'][((i+j+k)%4)];c.globalAlpha=.3;c.fillRect(x+5+j*8,H*.3+k*12,3,4)}c.globalAlpha=1}
- // overhead beams
- for(let i=0;i<5;i++){const x=W*(.08+i*.21);c.fillStyle='#d7e8ff';c.shadowColor='#b9dcff';c.shadowBlur=18;c.beginPath();c.arc(x,H*.12,7,0,Math.PI*2);c.fill();c.shadowBlur=0;const beam=c.createLinearGradient(x,H*.13,x,H*.62);beam.addColorStop(0,'#d9ebff17');beam.addColorStop(1,'#d9ebff00');c.fillStyle=beam;c.beginPath();c.moveTo(x-8,H*.13);c.lineTo(x+8,H*.13);c.lineTo(x+100,H*.62);c.lineTo(x-100,H*.62);c.fill()}
- // arena platform with depth
- const top=floor();rounded(arenaL()-22,top-12,arenaR()-arenaL()+44,30,8,'#111820');rounded(arenaL(),top-24,arenaR()-arenaL(),38,8,'#536476');rounded(arenaL()+8,top-21,arenaR()-arenaL()-16,26,5,'#8b9ba7');
- c.strokeStyle='#d7e5e9';c.lineWidth=3;c.strokeRect(arenaL()+8,top-20,arenaR()-arenaL()-16,24);
- // ring posts and ropes
- for(let side of [arenaL()+12,arenaR()-12]){rounded(side-5,top-115,10,118,4,'#d9e0e6');for(let k=0;k<3;k++){c.strokeStyle=k===1?'#f0c36d':'#dce7ee';c.lineWidth=3;c.beginPath();c.moveTo(arenaL()+12,top-92+k*31);c.lineTo(arenaR()-12,top-92+k*31);c.stroke()}}
- // mat pattern
- c.save();c.beginPath();c.rect(arenaL()+10,top-19,arenaR()-arenaL()-20,23);c.clip();for(let i=0;i<16;i++){c.strokeStyle='#ffffff12';c.lineWidth=1;c.beginPath();c.moveTo(arenaL()+i*W/12,top-20);c.lineTo(arenaL()+i*W/12+40,top+5);c.stroke()}c.restore();
- // danger pit below
- const pit=c.createLinearGradient(0,top+15,0,H);pit.addColorStop(0,'#0c111a');pit.addColorStop(1,'#03060b');c.fillStyle=pit;c.fillRect(0,top+15,W,H-top-15);
- for(let i=0;i<12;i++){c.fillStyle='#ff5c4b22';c.fillRect(i*W/12,top+28,2,Math.max(0,H-top-28))}
-}
-function drawFighter(f){if(!f.alive)return;c.save();c.translate(f.x,f.y);const wob=Math.sin(f.phase)*2,tilt=clamp(f.vx/650,-.35,.35)+(f.stun>0?Math.sin(f.phase*2)*.18:0);c.rotate(tilt);
- // shadow
- c.fillStyle='#0007';c.beginPath();c.ellipse(0,35,23,6,0,0,Math.PI*2);c.fill();
- // legs
- c.strokeStyle='#202a36';c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(-8,15);c.lineTo(-12+wob,31);c.moveTo(8,15);c.lineTo(13-wob,31);c.stroke();
- c.strokeStyle=f.color;c.lineWidth=13;c.beginPath();c.moveTo(-8,12);c.lineTo(-12+wob,28);c.moveTo(8,12);c.lineTo(13-wob,28);c.stroke();
- // torso glossy capsule
- const grad=c.createLinearGradient(-19,-22,19,18);grad.addColorStop(0,'#ffffff55');grad.addColorStop(.3,f.color);grad.addColorStop(1,'#182231');c.fillStyle=grad;c.beginPath();c.ellipse(0,-1,19,25,0,0,Math.PI*2);c.fill();
- c.strokeStyle='#ffffff55';c.lineWidth=2;c.beginPath();c.ellipse(-5,-9,7,13,-.25,0,Math.PI*2);c.stroke();
- // arms with punch extension
- const punching=f.punch>0,reach=punching?30:0,grabby=!!f.held;
- c.lineWidth=11;c.lineCap='round';c.strokeStyle=f.color;c.beginPath();c.moveTo(-15,-10);c.lineTo(-24-reach*.2,-2);c.lineTo(-28-reach*.2,7);c.moveTo(15,-10);c.lineTo(24+reach*.7,-4);c.lineTo(29+reach,4);c.stroke();
- c.fillStyle='#f1c7a5';c.beginPath();c.arc(-28-reach*.2,8,6,0,Math.PI*2);c.arc(29+reach,5,6,0,Math.PI*2);c.fill();
- // head
- const head=c.createRadialGradient(-6,-43,2,0,-37,19);head.addColorStop(0,'#ffffff');head.addColorStop(.25,f.color);head.addColorStop(1,'#26303e');c.fillStyle=head;c.beginPath();c.arc(0,-38,17,0,Math.PI*2);c.fill();
- // face eyes toward opponent
- c.fillStyle='#14202b';c.beginPath();c.arc(f.face*6,-40,2.3,0,Math.PI*2);c.arc(f.face*12,-40,2.3,0,Math.PI*2);c.fill();c.strokeStyle='#18212b';c.lineWidth=1.7;c.beginPath();c.arc(f.face*9,-33,4,.15,Math.PI-.15);c.stroke();
- if(f===player){c.fillStyle='#fff';c.font='bold 10px system-ui';c.textAlign='center';c.fillText('YOU',0,-65)}
- if(f.stun>0){c.fillStyle='#ffe27b';for(let i=0;i<3;i++){const a=f.phase+i*2.1;c.beginPath();c.arc(Math.cos(a)*24,-57+Math.sin(a)*5,3,0,Math.PI*2);c.fill()}}
- c.restore();
- // health bar
- if(f===player||f.hp<100){rounded(f.x-22,f.y-82,44,5,3,'#111a25');rounded(f.x-22,f.y-82,44*clamp(f.hp/100,0,1),5,3,f.hp>40?'#7be0ad':'#ff6868')}
-}
-function draw(){c.save();if(shake>0){c.translate(rand(-shake,shake),rand(-shake,shake));shake*=.85}drawArena();for(const f of fighters)drawFighter(f);for(const p of particles){c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,p.size,0,Math.PI*2);c.fill()}c.globalAlpha=1;c.restore()}
-function loop(t){const dt=Math.min((t-last)/1000||0,.03);last=t;if(playing)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(k==='j'&&!e.repeat&&playing)punch(player);if(k==='k'&&!e.repeat&&playing)grab(player)});
-addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
-document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true;if(k==='j'&&playing)punch(player);if(k==='k'&&playing)grab(player)};const up=()=>keys[k]=false;b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up))});
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a29);scene.fog=new THREE.Fog(0x111a29,20,42);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,13,21);camera.lookAt(0,1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xbad7ff,0x263044,2.0);scene.add(hemi);
+const keyLight=new THREE.DirectionalLight(0xffe2b4,3.2);keyLight.position.set(-7,14,8);keyLight.castShadow=true;keyLight.shadow.mapSize.set(2048,2048);keyLight.shadow.camera.left=-16;keyLight.shadow.camera.right=16;keyLight.shadow.camera.top=16;keyLight.shadow.camera.bottom=-16;scene.add(keyLight);
+const fill=new THREE.PointLight(0x6dbdff,35,30);fill.position.set(7,7,-5);scene.add(fill);
+const mat=(color,roughness=.55,metalness=.05)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const floorMat=mat(0x29384b),gold=mat(0xf5c56b,.35,.45),ropeMat=mat(0xdce8f2,.35),dark=mat(0x111824);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat(0x111a28));ground.rotation.x=-Math.PI/2;ground.position.y=-.75;ground.receiveShadow=true;scene.add(ground);
+const arena=new THREE.Group();scene.add(arena);
+const platform=new THREE.Mesh(new THREE.BoxGeometry(15,.8,11),floorMat);platform.position.y=-.35;platform.receiveShadow=true;platform.castShadow=true;arena.add(platform);
+const matTop=new THREE.Mesh(new THREE.BoxGeometry(14.6,.12,10.6),mat(0x667b8d));matTop.position.y=.11;matTop.receiveShadow=true;arena.add(matTop);
+const inner=new THREE.Mesh(new THREE.BoxGeometry(13.8,.08,9.8),mat(0x9aaab2));inner.position.y=.19;inner.receiveShadow=true;arena.add(inner);
+for(let x=-6.5;x<=6.51;x+=1.3){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,9.5),mat(0xffffff));stripe.position.set(x,.24,0);arena.add(stripe)}
+// arena posts and three ropes around the perimeter
+for(const x of [-7,7])for(const z of [-5,5]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,3.1,12),gold);post.position.set(x,1.15,z);post.castShadow=true;arena.add(post);const cap=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),gold);cap.position.set(x,2.75,z);arena.add(cap)}
+for(const y of [.85,1.55,2.25]){for(const z of [-5,5]){const rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,14,8),ropeMat);rope.rotation.z=Math.PI/2;rope.position.set(0,y,z);arena.add(rope)}for(const x of [-7,7]){const rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,10,8),ropeMat);rope.rotation.x=Math.PI/2;rope.position.set(x,y,0);arena.add(rope)}}
+const crowd=new THREE.Group();scene.add(crowd);
+for(let row=0;row<3;row++)for(let i=0;i<32;i++){const a=i/31*Math.PI*2;const radius=9.1+row*.9;const person=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat([0xffc66d,0x72cbd0,0xe98a9a,0xa99be9,0xe8edf2][(i+row)%5]));person.position.set(Math.cos(a)*radius,.2+row*.28,Math.sin(a)*radius);person.scale.y=1.35;crowd.add(person)}
+// stadium lights
+for(const x of [-8,8]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,8,10),dark);pole.position.set(x,4,-7);scene.add(pole);const lamp=new THREE.PointLight(0xb9dcff,65,20);lamp.position.set(x,8,-5);scene.add(lamp);const panel=new THREE.Mesh(new THREE.BoxGeometry(1.8,.25,.6),mat(0xe6f2ff,.25));panel.position.set(x,7.8,-5);scene.add(panel)}
+function makeFighter(name,color,x,z,isPlayer=false){const g=new THREE.Group();scene.add(g);const bodyMat=mat(color,.32,.08),skin=mat(0xf1c7a5,.48),shoe=mat(0x202a38);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.65,6,12),bodyMat);torso.position.y=1.15;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.43,24,18),bodyMat);head.position.y=2.05;head.castShadow=true;g.add(head);const eyeMat=mat(0x17212d,.2);for(const ex of [-.15,.15]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),eyeMat);eye.position.set(ex,2.12,.37);g.add(eye)}const mouth=new THREE.Mesh(new THREE.TorusGeometry(.1,.025,6,16,Math.PI),eyeMat);mouth.position.set(0,1.94,.39);mouth.rotation.z=Math.PI;g.add(mouth);
+const limbs=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.55,4,8),bodyMat);arm.position.set(side*.58,1.2,.02);arm.rotation.z=side*-.35;arm.castShadow=true;g.add(arm);limbs.push(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skin);hand.position.set(side*.7,.83,.1);g.add(hand);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.48,4,8),shoe);leg.position.set(side*.23,.38,0);leg.castShadow=true;g.add(leg);limbs.push(leg)}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,8,32),gold);ring.rotation.x=Math.PI/2;ring.position.y=.12;g.add(ring);
+return{name,color,g,torso,head,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:isPlayer,stun:0,cool:0,phase:Math.random()*6,grounded:true}}
+const fighters=[];let player;function reset(){for(const f of fighters)scene.remove(f.g);fighters.length=0;player=makeFighter('YOU',0xffbd4a,-3,1,true);fighters.push(player,makeFighter('MINT',0x5bd3c7,2,-1),makeFighter('VIOLET',0xa68cff,0,-3),makeFighter('CORAL',0xf07891,4,2));for(const f of fighters){f.x=f.g.position.x;f.z=f.g.position.z}playing=true;ended=false;document.getElementById('overlay').style.display='none';document.getElementById('status').textContent='ROUND 1 · 4 FIGHTERS';toast('FIGHT! WASD로 움직이고 클릭으로 밀치세요')};
+let playing=false,ended=false;const keys={};const toastEl=document.getElementById('toast');function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.style.opacity=0,1300)}
+document.getElementById('play').onclick=reset;
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2(),arenaPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-.25),hitPoint=new THREE.Vector3();
+function shove(event){if(!playing||!player||player.cool>0)return;const rect=renderer.domElement.getBoundingClientRect();mouse.x=(event.clientX-rect.left)/rect.width*2-1;mouse.y=-(event.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(mouse,camera);raycaster.ray.intersectPlane(arenaPlane,hitPoint);let target=null,best=Infinity;for(const f of fighters){if(f===player||!f.alive)continue;const d=Math.hypot(f.x-player.x,f.z-player.z);if(d<3.4&&d<best){const toward=new THREE.Vector3(f.x-player.x,0,f.z-player.z).normalize();const clickDir=new THREE.Vector3(hitPoint.x-player.x,0,hitPoint.z-player.z).normalize();if(toward.dot(clickDir)>.05){target=f;best=d}}}if(target){const dx=target.x-player.x,dz=target.z-player.z,len=Math.hypot(dx,dz)||1;target.vx+=dx/len*8.8;target.vz+=dz/len*8.8;target.vy=3.8;target.stun=.55;target.hp=Math.max(0,target.hp-14);player.cool=.48;toast('BOOM! 밀쳐냈다!');spawnBurst(target.x,1.5,target.z,target.color)}else{player.cool=.18;toast('가까운 상대를 향해 클릭해 보세요')}}renderer.domElement.addEventListener('pointerdown',shove);
+const particles=[];function spawnBurst(x,y,z,color){for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.055,6,6),mat(color));m.position.set(x,y,z);scene.add(m);particles.push({m,v:new THREE.Vector3((Math.random()-.5)*5,Math.random()*4,(Math.random()-.5)*5),life:.55})}}
+function update(dt){if(!playing)return;for(const f of fighters){if(!f.alive)continue;f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);f.phase+=dt*7;let mx=0,mz=0;if(f.player){mx=(keys.d?1:0)-(keys.a?1:0);mz=(keys.s?1:0)-(keys.w?1:0);const l=Math.hypot(mx,mz);if(l){mx/=l;mz/=l}}else{const targets=fighters.filter(o=>o!==f&&o.alive);if(targets.length){const t=targets.sort((a,b)=>Math.hypot(a.x-f.x,a.z-f.z)-Math.hypot(b.x-f.x,b.z-f.z))[0];const dx=t.x-f.x,dz=t.z-f.z,d=Math.hypot(dx,dz)||1;if(d>1.65){mx=dx/d;mz=dz/d}else if(f.cool<=0&&Math.random()<dt*1.2){t.vx+=dx/d*6;t.vz+=dz/d*6;t.vy=2.7;t.stun=.4;t.hp-=8;f.cool=.9;spawnBurst(t.x,1.4,t.z,t.color)}}}
+if(f.stun<=0){f.vx+=mx*(f.player?22:13)*dt;f.vz+=mz*(f.player?22:13)*dt}f.vx*=Math.pow(.86,dt*60);f.vz*=Math.pow(.86,dt*60);const speed=f.player?5.5:3.3;const v=Math.hypot(f.vx,f.vz);if(v>speed*2.2){f.vx=f.vx/v*speed*2.2;f.vz=f.vz/v*speed*2.2}f.x+=f.vx*dt;f.z+=f.vz*dt;f.vy-=14*dt;f.g.position.y+=f.vy*dt;if(f.g.position.y<0){f.g.position.y=0;f.vy=0;f.grounded=true}f.g.position.x=f.x;f.g.position.z=f.z;f.g.rotation.z=THREE.MathUtils.lerp(f.g.rotation.z,-f.vx*.045,.15);f.g.rotation.x=THREE.MathUtils.lerp(f.g.rotation.x,f.vz*.035,.15);f.torso.rotation.z=Math.sin(f.phase)*.035;f.head.rotation.y=Math.sin(f.phase*.7)*.08;
+if(Math.abs(f.x)>7.9||Math.abs(f.z)>6.0||f.hp<=0){f.alive=false;spawnBurst(f.x,1,f.z,f.color);scene.remove(f.g);toast(f.name+' OUT!')}}
+for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.v.y-=9*dt;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(Math.max(.01,p.life*1.7));if(p.life<=0){scene.remove(p.m);particles.splice(i,1)}}
+for(let i=0;i<fighters.length;i++)for(let j=i+1;j<fighters.length;j++){const a=fighters[i],b=fighters[j];if(!a.alive||!b.alive)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.95&&d>.001){const push=(.95-d)*.5,ux=dx/d,uz=dz/d;a.x-=ux*push;b.x+=ux*push;a.g.position.x=a.x;b.g.position.x=b.x;a.z-=uz*push;b.z+=uz*push;a.g.position.z=a.z;b.g.position.z=b.z}}
+const alive=fighters.filter(f=>f.alive);document.getElementById('status').textContent='ROUND 1 · '+alive.length+' FIGHTERS';if(!player.alive||alive.length===1){playing=false;ended=true;document.getElementById('overlay').style.display='grid';const panel=document.querySelector('.panel');panel.querySelector('.eyebrow').textContent=player.alive?'CHAMPION!':'KNOCKED OUT';panel.querySelector('h1').innerHTML=player.alive?'YOU ARE<br><span>THE BOSS</span>':'<span>GAME</span><br>OVER';panel.querySelector('p').textContent=player.alive?'완벽한 승리! 링 위의 최강자가 됐어요.':'아쉽지만 탈락했어요. 다시 도전해 보세요!';document.getElementById('play').textContent='다시 경기하기'}}
+let last=0;function loop(t){const dt=Math.min((t-last)/1000||0,.033);last=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d',' '].includes(k))e.preventDefault();keys[k]=true});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();keys[k]=true},up=()=>keys[k]=false;b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up))});document.querySelector('[data-push]').addEventListener('pointerdown',e=>{e.preventDefault();if(!playing||player.cool>0)return;const t=fighters.filter(f=>f!==player&&f.alive).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];if(t&&Math.hypot(t.x-player.x,t.z-player.z)<3.5){const dx=t.x-player.x,dz=t.z-player.z,l=Math.hypot(dx,dz)||1;t.vx+=dx/l*8.8;t.vz+=dz/l*8.8;t.vy=3.8;t.stun=.55;t.hp-=14;player.cool=.48;spawnBurst(t.x,1.5,t.z,t.color);toast('BOOM!')}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
 })();
-</script></body></html>
+</script>
+</body></html>
