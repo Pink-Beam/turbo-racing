@@ -34,7 +34,26 @@ const dark=mat(0x111824),gold=mat(0xf4bf58,.3,.55),steel=mat(0x647687,.28,.8),fl
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x101827));ground.rotation.x=-Math.PI/2;ground.position.y=-3;ground.receiveShadow=true;scene.add(ground);
 const arena=new THREE.Group();scene.add(arena);
 const W=22,D=16,halfW=W/2,halfD=D/2;
-function slab(x,z,w,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,.65,d),floorMat);m.position.set(x,-.33,z);m.receiveShadow=true;m.castShadow=true;arena.add(m);const top=new THREE.Mesh(new THREE.BoxGeometry(w-.08,.07,d-.08),mat(0x8295a0));top.position.set(x,.035,z);top.receiveShadow=true;arena.add(top)}
+const floorCutouts=[[-5.8,-4.1,2.6,2.2],[5.5,4.0,2.8,2.5],[0,0,2.4,2.4],[7.7,-5.4,2.0,2.2],[-8,5.3,2.0,2.2]];
+function slab(x,z,w,d){
+ const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2;
+ const xs=[x0,x1],zs=[z0,z1];
+ for(const [hx,hz,hw,hd] of floorCutouts){
+  const l=Math.max(x0,hx-hw/2),r=Math.min(x1,hx+hw/2),t=Math.max(z0,hz-hd/2),b=Math.min(z1,hz+hd/2);
+  if(r>l&&b>t){xs.push(l,r);zs.push(t,b)}
+ }
+ xs.sort((a,b)=>a-b);zs.sort((a,b)=>a-b);
+ const ux=xs.filter((v,i)=>i===0||Math.abs(v-xs[i-1])>1e-5),uz=zs.filter((v,i)=>i===0||Math.abs(v-zs[i-1])>1e-5);
+ for(let i=0;i<ux.length-1;i++)for(let j=0;j<uz.length-1;j++){
+  const l=ux[i],r=ux[i+1],t=uz[j],b=uz[j+1];if(r-l<.04||b-t<.04)continue;
+  const cx=(l+r)/2,cz=(t+b)/2;
+  const cut=floorCutouts.some(([hx,hz,hw,hd])=>cx>hx-hw/2+.001&&cx<hx+hw/2-.001&&cz>hz-hd/2+.001&&cz<hz+hd/2-.001);
+  if(cut)continue;
+  const fw=r-l,fd=b-t,fx=cx,fz=cz;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(fw,.65,fd),floorMat);m.position.set(fx,-.33,fz);m.receiveShadow=true;m.castShadow=true;arena.add(m);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.02,fw-.025),.07,Math.max(.02,fd-.025)),mat(0x8295a0));top.position.set(fx,.035,fz);top.receiveShadow=true;arena.add(top);
+ }
+}
 // Floor is deliberately split into sections, leaving real holes in the platform.
 slab(-5.9,0,10.2,D);slab(5.9,0,10.2,D);slab(0,-5.7,2.0,4.6);slab(0,5.7,2.0,4.6);
 slab(-3.0,-5.7,4.0,4.6);slab(3.0,5.7,4.0,4.6);
