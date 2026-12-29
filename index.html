@@ -225,7 +225,7 @@ $('startOnline').onclick=async()=>{if(!roomCode){toast('참가 중인 방이 없
 function syncRemotePlayers(ps){for(const [id,p] of Object.entries(ps)){if(id===playerId)continue;let f=fighters.find(x=>x.netId===id);if(!f){f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;fighters.push(f)}f.targetX=p.x||0;f.targetZ=p.z||0;f.targetY=p.y||0;f.alive=p.alive!==false;if(!f.alive)scene.remove(f.g);else if(!scene.children.includes(f.g))scene.add(f.g);const display=p.nickname||p.character||'PLAYER';if(f.displayName!==display)setFighterName(f,display);f.name=display}for(const f of fighters){if(f.remote&&!ps[f.netId]){f.alive=false;scene.remove(f.g)}}}
 function startOnlineGame(ps){mode='multi';startMatch(8,1,true,ps)}
 let playerHudSignature='',playerPreviews=[];
-function disposePlayerPreviews(){for(const p of playerPreviews){p.renderer.dispose();p.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()})}playerPreviews=[]}
+function disposePlayerPreviews(){for(const p of playerPreviews)p.renderer.dispose();playerPreviews=[]}
 function escapeHudText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPlayerHud(){
  const el=$('playerHud');if(!el)return;
