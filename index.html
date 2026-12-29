@@ -245,10 +245,13 @@ function renderPlayerHud(){
    previewScene.add(new THREE.HemisphereLight(0xe4f2ff,0x344052,2.2));
    const key=new THREE.DirectionalLight(0xffe2bf,2.5);key.position.set(-2,4,4);previewScene.add(key);
    const rim=new THREE.DirectionalLight(0x78bfff,1.2);rim.position.set(2,2,-3);previewScene.add(rim);
+   // Build preview from a fully-updated fighter hierarchy so the first frame
+   // has valid world transforms (later HUD refreshes must not be required).
+   f.g.updateMatrixWorld(true);
    const model=f.g.clone(true);model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1.02);
-   model.traverse(o=>{if(o.isSprite)o.visible=false;if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-   previewScene.add(model);
-   const previewCamera=new THREE.PerspectiveCamera(34,1,.1,30);previewCamera.position.set(0,1.42,4.7);previewCamera.lookAt(0,1.05,0);
+   model.traverse(o=>{if(o.isSprite)o.visible=false;if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false}});
+   previewScene.add(model);model.updateMatrixWorld(true);previewScene.updateMatrixWorld(true);
+   const previewCamera=new THREE.PerspectiveCamera(34,1,.1,30);previewCamera.position.set(0,1.42,4.7);previewCamera.lookAt(0,1.05,0);previewCamera.updateProjectionMatrix();previewCamera.updateMatrixWorld(true);
    playerPreviews.push({slot,scene:previewScene,camera:previewCamera,model,index:i});
   });
  }
@@ -265,7 +268,8 @@ function renderPlayerPreviews(time){
   // WebGLRenderer.setViewport/setScissor accept CSS pixels and apply pixelRatio internally.
   const x=rect.left-mainRect.left,y=mainRect.bottom-rect.bottom;
   const w=rect.width,h=rect.height;
-  p.camera.aspect=rect.width/rect.height;p.camera.updateProjectionMatrix();
+  p.camera.aspect=rect.width/rect.height;p.camera.updateProjectionMatrix();p.camera.updateMatrixWorld(true);
+  p.model.updateMatrixWorld(true);p.scene.updateMatrixWorld(true);
   renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);
   renderer.clearDepth();
   p.model.rotation.y=Math.sin(time*.00065+p.index*.8)*.13;
