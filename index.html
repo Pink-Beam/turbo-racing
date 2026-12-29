@@ -67,9 +67,56 @@ else if(name==='봉미선'){addHair(0x5a3024);addBall(headPivot,0x5a3024,0,.56,-
 else if(name==='신형만'){addHair(0x282522);addBall(headPivot,0x282522,.28,.39,0,.13,.16,.22);addBox(torsoPivot,0x4c78a9,0,.05,.4,.78,.3,.17);addBox(torsoPivot,0xd94b43,0,.05,.5,.09,.34,.04)}
 else if(name==='원장님'){addHair(0xe4e1d6);addBall(headPivot,0xe4e1d6,0,.53,-.02,.4,.2,.38);addBox(torsoPivot,0x423b70,0,.04,.4,.8,.32,.18);addBox(torsoPivot,0xffffff,0,.18,.42,.22,.16,.04)}
 else if(name==='흰둥이'){head.material=mat(0xf4f1e8);bodyMat.color.setHex(0xf4f1e8);head.scale.set(.9,.8,1.05);addBall(headPivot,0xf4f1e8,0,-.04,.35,.25,.19,.27);addBall(headPivot,0x18191d,0,.02,.58,.07,.055,.05);for(const side of [-1,1]){const ear=addBall(headPivot,0xf4f1e8,side*.34,.34,-.02,.15,.28,.13);ear.rotation.z=side*-.42}for(const ex of [-.14,.14])addBall(headPivot,0x17191d,ex,.25,.34,.035,.045,.025)}
+// Extra silhouette and costume pieces so each fighter reads as a different character at a glance.
+if(name==='짱구'){
+  addBall(headPivot,0x17191d,-.13,.57,.28,.11,.10,.13);addBall(headPivot,0x17191d,.13,.57,.28,.11,.10,.13);
+  addBox(torsoPivot,0xf4d84c,0,-.05,.42,.62,.18,.13);
+  addBox(torsoPivot,0x4c9b55,0,-.43,.02,.56,.24,.48);
+}else if(name==='철수'){
+  addBall(headPivot,0x253b65,0,.48,-.24,.37,.17,.24);
+  addBox(headPivot,0x263d70,0,.38,.39,.62,.09,.23);
+  addBox(torsoPivot,0xeff4f8,0,.29,.05,.55,.13,.38);
+  addBox(torsoPivot,0x315c91,0,-.42,.02,.58,.2,.45);
+}else if(name==='유리'){
+  const bow1=addBall(headPivot,0xff6d9e,-.25,.68,.05,.19,.12,.12);bow1.rotation.z=-.45;
+  const bow2=addBall(headPivot,0xff6d9e,-.42,.68,.05,.16,.10,.11);bow2.rotation.z=.45;
+  addBox(torsoPivot,0xffd7e4,0,.24,.04,.52,.12,.36);
+  addBox(torsoPivot,0xe85d91,0,-.42,.02,.62,.18,.42);
+}else if(name==='훈이'){
+  addBall(headPivot,0x5a3b25,-.24,.48,.19,.16,.18,.2);addBall(headPivot,0x5a3b25,.24,.48,.19,.16,.18,.2);
+  addBox(torsoPivot,0xf0f0e6,0,.24,.03,.5,.11,.34);
+  addBox(torsoPivot,0x5ca56a,0,-.42,.02,.6,.2,.42);
+}else if(name==='맹구'){
+  addBall(headPivot,0xf0c6a2,0,-.08,.47,.14,.18,.12);
+  addBall(headPivot,0x3a332d,-.28,.47,-.02,.09,.11,.1);addBall(headPivot,0x3a332d,.28,.47,-.02,.09,.11,.1);
+  addBox(torsoPivot,0xd7c9a9,0,.25,.02,.5,.12,.35);
+}else if(name==='짱아'){
+  addBall(headPivot,0xf0c6a2,0,.12,.34,.32,.27,.3);
+  addBox(torsoPivot,0xf7d8dc,0,-.24,.12,.55,.2,.36);
+  addBall(torsoPivot,0xf0a8b9,0,-.42,.12,.23,.12,.2);
+}else if(name==='봉미선'){
+  addBall(headPivot,0x5a3024,-.34,.24,-.02,.19,.34,.25);addBall(headPivot,0x5a3024,.34,.24,-.02,.19,.34,.25);
+  addBall(headPivot,0x5a3024,.25,.56,-.12,.18,.17,.18);
+  addBox(torsoPivot,0xf0d9d5,0,.28,.02,.62,.13,.36);
+  addBox(torsoPivot,0xc94f6c,0,-.43,.02,.76,.24,.48);
+}else if(name==='신형만'){
+  addBall(headPivot,0x282522,0,.53,-.16,.38,.15,.22);
+  addBox(torsoPivot,0xf0f2f5,0,.28,.02,.62,.14,.4);
+  addBox(torsoPivot,0x315b91,0,-.38,.02,.78,.28,.48);
+  addBox(torsoPivot,0xc83f3f,0,.02,.25,.1,.42,.06);
+}else if(name==='원장님'){
+  addBall(headPivot,0xe4e1d6,-.34,.3,-.02,.15,.27,.18);addBall(headPivot,0xe4e1d6,.34,.3,-.02,.15,.27,.18);
+  for(const ex of [-.14,.14]){const lens=new THREE.Mesh(new THREE.TorusGeometry(.105,.022,6,16),mat(0x514b59));lens.position.set(ex,.22,.38);headPivot.add(lens)}
+  addBox(torsoPivot,0xf1edf2,0,.3,.02,.58,.13,.38);
+  addBox(torsoPivot,0x514579,0,-.38,.02,.8,.28,.48);
+}else if(name==='흰둥이'){
+  addBall(headPivot,0xf4f1e8,0,-.10,.52,.29,.22,.30);
+  addBall(headPivot,0x17191d,0,-.02,.76,.075,.055,.06);
+  const tail=addBall(torsoPivot,0xf4f1e8,0,.05,-.62,.12,.12,.38);tail.rotation.x=-.5;
+}
 const limbs=[];for(const side of [-1,1]){const armPivot=new THREE.Group();armPivot.position.set(side*.49,.48,0);torsoPivot.add(armPivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.53,5,9),bodyMat);arm.position.y=-.27;arm.rotation.z=side*-.12;arm.castShadow=true;armPivot.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),skin);hand.position.set(0,-.57,.02);armPivot.add(hand);const legPivot=new THREE.Group();legPivot.position.set(side*.22,-.36,0);g.add(legPivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.48,5,9),shoe);leg.position.y=-.27;leg.castShadow=true;legPivot.add(leg);limbs.push({armPivot,legPivot,side})}
 const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
-return{name,color,g,shadow,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0}}
+return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0}}
 const fighters=[];let player,playing=false;
 const characterNames=['짱구','철수','유리','훈이','맹구','짱아','봉미선','신형만','원장님','흰둥이'];
 const charColors=[0xe7a94b,0x4f91d0,0xe87d9a,0x79b86b,0x9a8a74,0xf2c7a2,0xc95e73,0x5476a8,0x7453a2,0xf0eee2];
@@ -90,8 +137,36 @@ $('createRoom').onclick=createOnlineRoom;$('joinRoom').onclick=joinOnlineRoom;$(
 $('startOnline').onclick=async()=>{if(roomData?.host!==playerId)return;try{await update(ref(db,'rooms/'+roomCode),{status:'playing',startedAt:Date.now()})}catch(e){toast('게임 시작 실패')}};
 function syncRemotePlayers(ps){for(const [id,p] of Object.entries(ps)){if(id===playerId)continue;let f=fighters.find(x=>x.netId===id);if(!f){f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;fighters.push(f)}f.targetX=p.x||0;f.targetZ=p.z||0;f.targetY=p.y||0;f.alive=p.alive!==false;if(!f.alive)scene.remove(f.g);else if(!scene.children.includes(f.g))scene.add(f.g);f.name=p.character||'PLAYER'}for(const f of fighters){if(f.remote&&!ps[f.netId]){f.alive=false;scene.remove(f.g)}}}
 function startOnlineGame(ps){mode='multi';startMatch(8,1,true,ps)}
-function startMatch(count,level,online=false,ps={}){for(const f of fighters)scene.remove(f.g);fighters.length=0;const roster=online?Object.entries(ps):[[playerId,{character:chosenCharacter,x:-6,z:0}]];player=makeFighter(chosenCharacter,charColors[characterNames.indexOf(chosenCharacter)]||0xffbd4a,-6,0,true);player.netId=playerId;applyCharacter(player,chosenCharacter);fighters.push(player);if(online){for(const [id,p] of roster){if(id===playerId)continue;const f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;f.targetX=p.x||0;f.targetZ=p.z||0;applyCharacter(f,p.character);fighters.push(f)}}else{const names=['BOT A','BOT B','BOT C','BOT D','BOT E','BOT F','BOT G'];for(let i=0;i<count-1;i++){const a=i/count*Math.PI*2;const f=makeFighter(names[i],charColors[(i+1)%charColors.length],Math.cos(a)*7,Math.sin(a)*5,false);f.aiLevel=level;fighters.push(f)}}playing=true;$('overlay').style.display='none';$('mobileControls').style.display='block';$('status').textContent='ROUND 1 · '+fighters.length+' FIGHTERS';toast('FIGHT! 함정과 구멍을 조심하세요!')}
-function applyCharacter(f,name){const big=['봉미선','신형만','원장님'].includes(name),small=['짱아','흰둥이'].includes(name);f.g.scale.setScalar(big?2:small?.75:1);f.character=name;if(name==='짱아'){f.torsoPivot.position.y=.72;f.torsoPivot.rotation.x=.8;f.headPivot.scale.setScalar(1.1)}if(name==='흰둥이'){f.torsoPivot.position.y=.82;f.torsoPivot.rotation.x=1.05;f.headPivot.position.set(0,.62,.25);f.headPivot.scale.set(1,.8,1.15);for(const l of f.limbs){l.legPivot.position.y=-.55;l.armPivot.position.y=.25}}}
+function startMatch(count,level,online=false,ps={}){for(const f of fighters)scene.remove(f.g);fighters.length=0;const roster=online?Object.entries(ps):[[playerId,{character:chosenCharacter,x:-6,z:0}]];player=makeFighter(chosenCharacter,charColors[characterNames.indexOf(chosenCharacter)]||0xffbd4a,-6,0,true);player.netId=playerId;applyCharacter(player,chosenCharacter);fighters.push(player);if(online){for(const [id,p] of roster){if(id===playerId)continue;const f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;f.targetX=p.x||0;f.targetZ=p.z||0;applyCharacter(f,p.character);fighters.push(f)}}else{for(let i=0;i<count-1;i++){const a=i/count*Math.PI*2;const botName=characterNames[(i+1)%characterNames.length];const f=makeFighter(botName,charColors[(i+1)%charColors.length],Math.cos(a)*7,Math.sin(a)*5,false);applyCharacter(f,botName);f.aiLevel=level;fighters.push(f)}}playing=true;$('overlay').style.display='none';$('mobileControls').style.display='block';$('status').textContent='ROUND 1 · '+fighters.length+' FIGHTERS';toast('FIGHT! 함정과 구멍을 조심하세요!')}
+function applyCharacter(f,name){
+  const big=['봉미선','신형만','원장님'].includes(name),small=['짱아','흰둥이'].includes(name);
+  f.g.scale.setScalar(big?1.28:small?.78:1);f.character=name;
+  // Character-specific body proportions, not just a global scale change.
+  if(name==='짱구'){f.head.scale.set(1.02,1.02,1.02);f.torso.scale.set(.94,1.02,.9)}
+  if(name==='철수'){f.head.scale.set(.94,1.02,.94);f.torso.scale.set(.94,1.05,.92)}
+  if(name==='유리'){f.head.scale.set(1.03,1.04,1);f.torso.scale.set(.92,1,.9)}
+  if(name==='훈이'){f.head.scale.set(1.04,1.02,1);f.torso.scale.set(1,1.02,.96)}
+  if(name==='맹구'){f.head.scale.set(1.08,1.02,1.02);f.torso.scale.set(1.02,1,.98)}
+  if(name==='짱아'){
+    f.g.scale.setScalar(.72);f.torsoPivot.position.set(0,.78,0);f.torsoPivot.rotation.x=.58;
+    f.torso.scale.set(.82,.78,.82);f.head.scale.set(1.22,1.12,1.12);
+    f.headPivot.position.set(0,.72,.12);
+    for(const l of f.limbs){l.legPivot.position.set(l.side*.19,-.25,.02);l.armPivot.position.set(l.side*.38,.35,.08);l.legPivot.scale.set(.82,.72,.82);l.armPivot.scale.set(.86,.82,.86)}
+  }
+  if(name==='봉미선'){f.torso.scale.set(1.22,1.18,1.12);f.head.scale.set(1.08,1.04,1.04)}
+  if(name==='신형만'){f.torso.scale.set(1.24,1.12,1.12);f.head.scale.set(1.02,1.02,1)}
+  if(name==='원장님'){f.torso.scale.set(1.2,1.16,1.1);f.head.scale.set(1.08,1.05,1.04)}
+  if(name==='흰둥이'){
+    f.g.scale.setScalar(.78);f.torsoPivot.position.set(0,.72,0);f.torsoPivot.rotation.x=Math.PI/2;
+    f.torso.scale.set(1.12,.9,1.65);f.head.scale.set(.92,.82,1.02);
+    f.headPivot.position.set(0,.12,.72);f.headPivot.rotation.set(0,0,0);
+    for(const l of f.limbs){
+      l.armPivot.position.set(l.side*.34,.28,0);l.armPivot.rotation.set(0,0,0);
+      l.legPivot.position.set(l.side*.34,-.24,-.38);l.legPivot.rotation.set(0,0,0);
+      l.armPivot.scale.set(.92,.82,.92);l.legPivot.scale.set(.92,.82,.92);
+    }
+  }
+}
 function reset(){chosenCharacter=$('character').value;difficulty=Number($('difficulty').value);startMatch(Number($('fighterCount').value),difficulty,false)}
 const toastEl=document.getElementById('toast');function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.style.opacity=0,1300)}
 document.getElementById('play').onclick=reset;const keys={};let mobileMoveX=0,mobileMoveY=0,mobilePointer=null;
