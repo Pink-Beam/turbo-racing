@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d18">
+<title>TURBO RACING — Pink Beam</title>
+<style>
+:root{color-scheme:dark;--cyan:#54e7ff;--pink:#ff4da6;--panel:rgba(9,15,29,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080c16;color:#fff;font-family:Inter,system-ui,Arial,sans-serif}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:clamp(12px,3vw,28px);display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:1000;letter-spacing:.18em;font-size:clamp(17px,3vw,26px);text-shadow:0 0 22px #54e7ff66}.brand span{color:var(--cyan)}.stats{display:flex;gap:10px}.stat{min-width:82px;padding:9px 13px;background:var(--panel);border:1px solid #ffffff20;border-radius:12px;backdrop-filter:blur(12px);text-align:right}.stat small{display:block;color:#9aabc4;font-size:9px;letter-spacing:.16em}.stat strong{font-size:clamp(17px,3vw,24px);font-variant-numeric:tabular-nums}
+.bottom{display:flex;justify-content:space-between;align-items:end;gap:14px}.hint{color:#c6d3e7;font-size:11px;line-height:1.7;text-shadow:0 2px 8px #000}.controls{display:flex;gap:10px;pointer-events:auto}.ctrl{width:66px;height:58px;border:1px solid #ffffff55;border-radius:15px;background:#101b2dcc;color:white;font-size:24px;backdrop-filter:blur(8px);touch-action:none}.ctrl:active{background:#1e7186}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#050914dd,#101a2ddd);padding:20px}.card{width:min(480px,100%);padding:clamp(22px,5vw,38px);border:1px solid #ffffff26;border-radius:24px;background:linear-gradient(145deg,#18243aee,#090f1dee);box-shadow:0 25px 90px #0009;text-align:center}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.28em;font-weight:800}.card h1{font-size:clamp(34px,8vw,54px);line-height:.95;margin:15px 0 12px;font-weight:1000;letter-spacing:-.05em}.card h1 span{color:var(--pink)}.card p{color:#aebbd0;font-size:13px;line-height:1.7}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.btn{border:0;border-radius:12px;padding:14px 12px;font-weight:900;cursor:pointer;background:linear-gradient(100deg,#43dff5,#5e9cff);color:#06101b}.btn.secondary{background:#ffffff12;color:white;border:1px solid #ffffff30}.btn.wide{grid-column:1/-1}.room{display:flex;gap:8px;margin-top:12px}.room input{min-width:0;flex:1;border-radius:10px;border:1px solid #ffffff30;background:#080e1b;color:white;padding:12px;text-align:center;letter-spacing:.1em}.tiny{font-size:10px!important;color:#7f90aa!important;margin-top:14px}
+#toast{position:fixed;top:18%;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:30px;background:#081321dd;border:1px solid #54e7ff77;color:#dffaff;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(max-width:600px){.stats{gap:5px}.stat{min-width:65px;padding:7px 9px}.hint{max-width:55%}.ctrl{width:58px;height:54px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="top"><div class="brand">PINK BEAM <span>/ TURBO</span></div><div class="stats"><div class="stat"><small>SPEED</small><strong><span id="speed">0</span><small style="display:inline;color:#9aabc4"> KM/H</small></strong></div><div class="stat"><small>DISTANCE</small><strong id="distance">0.0</strong><small style="display:inline"> KM</small></div><div class="stat"><small>SCORE</small><strong id="score">0</strong></div></div></div>
+ <div class="bottom"><div class="hint">← → 또는 A / D : 조향<br>SPACE : 일시정지 · 모바일은 버튼 터치</div><div class="controls"><button class="ctrl" id="left" aria-label="왼쪽">◀</button><button class="ctrl" id="right" aria-label="오른쪽">▶</button></div></div>
+</div>
+<div id="overlay"><div class="card"><div class="eyebrow">ARCADE DRIVING EXPERIENCE</div><h1>TURBO<br><span>RACING</span></h1><p>속도를 높이고, 차선을 바꾸고, 라이벌 차량을 피하세요.<br>얼마나 멀리 달릴 수 있을까요?</p><div class="actions"><button class="btn" id="start">싱글 플레이</button><button class="btn secondary" id="how">조작 방법</button><button class="btn secondary wide" id="restart" style="display:none">다시 도전</button></div><p class="tiny">PINK BEAM · BUILT FOR THE OPEN ROAD</p></div></div>
+<div id="toast"></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,dpr=1,running=false,paused=false,gameOver=false;
+let playerX=0,speed=0,distance=0,score=0,world=0,traffic=[],spawn=0,last=0,steer=0;
+const keys={};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function roadY(t){return H*.48+t*t*H*.57}
+function roadHalf(t){return W*(.08+t*.40)}
+function roadCenter(t){return W*.5+Math.sin(world*.00022+t*2.1)*W*.035*(.3+t)}
+function polygon(points,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
+function drawBackground(){
+ const sky=ctx.createLinearGradient(0,0,0,H*.65);sky.addColorStop(0,'#111b37');sky.addColorStop(.55,'#bd6a77');sky.addColorStop(1,'#f4b47c');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const sunX=W*.76,sunY=H*.25;const glow=ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,H*.18);glow.addColorStop(0,'#ffe8b8aa');glow.addColorStop(1,'#ffb07a00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H*.6);ctx.fillStyle='#ffe5b0';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(W,H)*.055,0,Math.PI*2);ctx.fill();
+ polygon([[0,H*.49],[W*.12,H*.31],[W*.23,H*.46],[W*.39,H*.29],[W*.57,H*.48],[W*.73,H*.32],[W*.9,H*.47],[W,H*.35],[W,H*.65],[0,H*.65]],'#343b55');
+ polygon([[0,H*.53],[W*.18,H*.4],[W*.32,H*.52],[W*.5,H*.38],[W*.7,H*.53],[W*.86,H*.41],[W,H*.52],[W,H*.68],[0,H*.68]],'#202d40');
+ const g=ctx.createLinearGradient(0,H*.48,0,H);g.addColorStop(0,'#53604c');g.addColorStop(1,'#101e24');ctx.fillStyle=g;ctx.fillRect(0,H*.48,W,H*.52);
+}
+function drawRoad(){
+ const bands=90;
+ for(let i=0;i<bands;i++){const t=i/bands,t2=(i+1)/bands,y=roadY(t),y2=roadY(t2),c=roadCenter(t),c2=roadCenter(t2),h=roadHalf(t),h2=roadHalf(t2);
+ polygon([[c-h,y],[c+h,y],[c2+h2,y2],[c2-h2,y2]],i%2?'#353d49':'#303844');
+ const curb=(i+Math.floor(world*.04))%2===0?'#f4f1e8':'#e45c65';
+ const cw=3+t*9;polygon([[c-h,y],[c-h+cw,y],[c2-h2+cw,y2],[c2-h2,y2]],curb);polygon([[c+h-cw,y],[c+h,y],[c2+h2,y2],[c2+h2-cw,y2]],curb);
+ for(let lane=1;lane<3;lane++){if((Math.floor(world*.035)+i)%2===0){const x=c-h+2*h*lane/3,x2=c2-h2+2*h2*lane/3;polygon([[x-1-t*2,y],[x+1+t*2,y],[x2+1+t2*2,y2],[x2-1-t2*2,y2]],'#e7e8df99')}}
+ }
+}
+function car(x,y,w,h,color,enemy=false){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,h*.42,w*.7,h*.16,0,0,Math.PI*2);ctx.fill();
+ polygon([[-w*.5,h*.35],[-w*.43,-h*.22],[-w*.25,-h*.48],[w*.25,-h*.48],[w*.43,-h*.22],[w*.5,h*.35],[w*.36,h*.48],[-w*.36,h*.48]],color);
+ polygon([[-w*.31,-h*.18],[-w*.2,-h*.4],[w*.2,-h*.4],[w*.31,-h*.18]],enemy?'#a8d9e5':'#9eeaff');
+ polygon([[-w*.34,h*.1],[w*.34,h*.1],[w*.4,h*.31],[-w*.4,h*.31]],enemy?'#222c3a':'#102638');
+ ctx.fillStyle=enemy?'#ffefb0':'#dffaff';ctx.fillRect(-w*.38,h*.29,w*.18,h*.07);ctx.fillRect(w*.2,h*.29,w*.18,h*.07);
+ ctx.fillStyle='#10131c';ctx.fillRect(-w*.55,-h*.1,w*.12,h*.38);ctx.fillRect(w*.43,-h*.1,w*.12,h*.38);
+ if(!enemy){ctx.fillStyle='#fff';ctx.fillRect(-w*.12,-h*.47,w*.24,h*.035)}
+ ctx.restore();
+}
+function draw(){
+ drawBackground();drawRoad();
+ for(const t of traffic){const z=t.z,tt=Math.max(0,Math.min(1,z));const y=roadY(tt),c=roadCenter(tt),half=roadHalf(tt),x=c+(t.lane-1)*half*.62;const scale=.22+tt*1.1;car(x,y,28*scale,48*scale,t.color,true)}
+ const y=H*.86,center=roadCenter(.94),half=roadHalf(.94);const x=center+playerX*half*.7;car(x,y,Math.max(38,W*.045),Math.max(68,H*.105),'#ff4da6');
+ if(!running&&!gameOver){ctx.fillStyle='#fff';ctx.font='700 12px system-ui';ctx.textAlign='center';ctx.fillText('PRESS START TO DRIVE',W/2,H*.75)}
+}
+function spawnCar(){const colors=['#3cc5e8','#f3b64b','#a78bfa','#e8e9ef','#e65b64'];traffic.push({lane:Math.floor(Math.random()*3),z:0,color:colors[Math.floor(Math.random()*colors.length)],passed:false})}
+function update(dt){
+ if(!running||paused)return;
+ const target=keys.ArrowLeft||keys.a||keys.A?-1:keys.ArrowRight||keys.d||keys.D?1:steer;
+ playerX=Math.max(-1.05,Math.min(1.05,playerX+target*dt*1.9));speed=Math.min(285,speed+dt*22);
+ world+=dt*speed*2.1;distance+=dt*speed/3600;score+=Math.round(dt*speed*.55);
+ spawn-=dt;if(spawn<=0){spawnCar();spawn=Math.max(.48,1.25-speed/420)}
+ for(const t of traffic){t.z+=dt*(.16+speed/340);if(t.z>.78&&!t.passed){t.passed=true;score+=100}if(t.z>.82&&t.lane===Math.round((playerX+1)*1)&&Math.abs(t.z-.91)<.055){endGame();break}}
+ traffic=traffic.filter(t=>t.z<1.15);
+ $('speed').textContent=Math.round(speed);$('distance').textContent=distance.toFixed(1);$('score').textContent=score;
+}
+function loop(ts){const dt=Math.min((ts-last)/1000||0,.04);last=ts;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,1700)}
+function start(){traffic=[];playerX=0;speed=90;distance=0;score=0;world=0;spawn=.5;running=true;paused=false;gameOver=false;$('overlay').style.display='none';toast('레이스 시작! 안전하게 달리세요')}
+function endGame(){running=false;gameOver=true;$('overlay').style.display='grid';$('overlay').querySelector('.eyebrow').textContent='RACE FINISHED';$('overlay').querySelector('h1').innerHTML='GAME <span>OVER</span>';$('overlay').querySelector('p').innerHTML='주행 거리 <b>'+distance.toFixed(2)+' km</b> · 점수 <b>'+score+'</b><br>다시 도전해 최고 기록을 세워보세요.';$('start').style.display='none';$('how').style.display='none';$('restart').style.display='block'}
+$('start').onclick=start;$('restart').onclick=()=>{ $('start').style.display='block';$('how').style.display='block';$('restart').style.display='none';$('overlay').querySelector('.eyebrow').textContent='ARCADE DRIVING EXPERIENCE';$('overlay').querySelector('h1').innerHTML='TURBO<br><span>RACING</span>';start()};
+$('how').onclick=()=>toast('← → 또는 A/D로 차선을 이동하세요. 장애물 차량과 충돌하면 종료됩니다.');
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();if(running){paused=!paused;toast(paused?'일시정지':'레이스 재개')}}});
+addEventListener('keyup',e=>keys[e.key]=false);
+function bind(id,v){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();steer=v});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>steer=0))}
+bind('left',-1);bind('right',1);
+})();
+</script>
+</body>
+</html>
