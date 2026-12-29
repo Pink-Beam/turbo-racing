@@ -52,71 +52,113 @@ makeGrinder(-2.8,-2.9);makeGrinder(3.4,2.8);makeGrinder(8.2,1.0);makeGrinder(-8.
 for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=14.5;const orb=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),mat(i%2?0x64c9e9:0xffc76b));orb.position.set(Math.cos(a)*r,1.1,Math.sin(a)*r);scene.add(orb)}
 for(const x of [-12,12]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,9,10),dark);pole.position.set(x,4,-10);scene.add(pole);const l=new THREE.PointLight(0xb9dcff,85,25);l.position.set(x,9,-8);scene.add(l)}
 const crowd=new THREE.Group();scene.add(crowd);for(let row=0;row<3;row++)for(let i=0;i<52;i++){const a=i/52*Math.PI*2,r=14+row*.8;const p=new THREE.Mesh(new THREE.SphereGeometry(.2,9,7),mat([0xffc66d,0x72cbd0,0xe98a9a,0xa99be9][(i+row)%4]));p.position.set(Math.cos(a)*r,.1+row*.22,Math.sin(a)*r);p.scale.y=1.4;crowd.add(p)}
-function makeFighter(name,color,x,z,playerFlag=false){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const skin=mat(0xf0c6a2,.5),bodyMat=mat(color,.34,.08),shoe=mat(0x202a38);const torsoPivot=new THREE.Group();torsoPivot.position.y=1.28;g.add(torsoPivot);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.64,7,14),bodyMat);torso.position.y=0;torso.castShadow=true;torsoPivot.add(torso);const headPivot=new THREE.Group();headPivot.position.set(0,.78,0);torsoPivot.add(headPivot);const head=new THREE.Mesh(new THREE.SphereGeometry(.39,22,16),bodyMat);head.position.y=.18;head.castShadow=true;headPivot.add(head);for(const ex of [-.14,.14]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),dark);eye.position.set(ex,.23,.34);headPivot.add(eye)}const mouth=new THREE.Mesh(new THREE.TorusGeometry(.09,.022,6,14,Math.PI),dark);mouth.position.set(0,.06,.36);mouth.rotation.z=Math.PI;headPivot.add(mouth);
-// Character-specific, original stylized features (built from simple 3D shapes).
-const addBall=(parent,c,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),mat(c));o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o};
-const addBox=(parent,c,x,y,z,sx,sy,sz,rz=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c));o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;parent.add(o);return o};
-const addHair=(c)=>{addBall(headPivot,c,0,.48,0,.42,.22,.4);addBall(headPivot,c,-.27,.36,.04,.19,.2,.3);addBall(headPivot,c,.27,.36,.04,.19,.2,.3)};
-if(name==='짱구'){addHair(0x17191d);addBall(headPivot,0x17191d,0,.52,.25,.22,.16,.2);addBall(headPivot,0xf08c8a,-.22,-.02,.32,.075,.045,.025);addBall(headPivot,0xf08c8a,.22,-.02,.32,.075,.045,.025);addBox(torsoPivot,0xf3d64e,0,-.12,.39,.58,.22,.12)}
-else if(name==='철수'){addHair(0x253b65);addBall(headPivot,0x253b65,0,.51,.03,.38,.16,.36);addBox(headPivot,0x263d70,0,.35,.32,.5,.12,.12);for(const x of [-.14,.14]){const lens=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,6,16),mat(0x253b65));lens.position.set(x,.23,.39);headPivot.add(lens)}addBox(torsoPivot,0x4a9bd2,0,.1,.39,.62,.12,.1)}
-else if(name==='유리'){addHair(0x44242b);addBall(headPivot,0xe85d91,0,.57,0,.24,.12,.22);addBall(headPivot,0xe85d91,-.32,.35,0,.16,.18,.2);addBall(headPivot,0xe85d91,.32,.35,0,.16,.18,.2);addBox(torsoPivot,0xe75c91,0,-.05,.39,.7,.18,.12)}
-else if(name==='훈이'){addHair(0x5a3b25);addBall(headPivot,0x5a3b25,0,.49,0,.4,.19,.38);addBall(headPivot,0xf0c6a2,0,.02,.37,.12,.1,.04);addBox(torsoPivot,0x69b56c,0,-.08,.39,.65,.2,.12)}
-else if(name==='맹구'){addBall(headPivot,0x3a332d,0,.53,-.02,.12,.13,.12);addBall(headPivot,0xf0c6a2,0,-.01,.39,.13,.17,.08);addBox(torsoPivot,0x9c8d72,0,-.08,.39,.62,.2,.12)}
-else if(name==='짱아'){addBall(headPivot,0x4c2925,0,.48,0,.38,.2,.38);addBall(headPivot,0x4c2925,-.28,.36,.02,.16,.2,.18);addBall(headPivot,0x4c2925,.28,.36,.02,.16,.2,.18);addBall(headPivot,0xf5a4b8,0,.62,.12,.16,.09,.12);addBox(torsoPivot,0xf6b6c4,0,-.15,.35,.58,.2,.18)}
-else if(name==='봉미선'){addHair(0x5a3024);addBall(headPivot,0x5a3024,0,.56,-.02,.43,.25,.4);addBox(torsoPivot,0xd95772,0,.05,.4,.76,.28,.16)}
-else if(name==='신형만'){addHair(0x282522);addBall(headPivot,0x282522,.28,.39,0,.13,.16,.22);addBox(torsoPivot,0x4c78a9,0,.05,.4,.78,.3,.17);addBox(torsoPivot,0xd94b43,0,.05,.5,.09,.34,.04)}
-else if(name==='원장님'){addHair(0xe4e1d6);addBall(headPivot,0xe4e1d6,0,.53,-.02,.4,.2,.38);addBox(torsoPivot,0x423b70,0,.04,.4,.8,.32,.18);addBox(torsoPivot,0xffffff,0,.18,.42,.22,.16,.04)}
-else if(name==='흰둥이'){head.material=mat(0xf4f1e8);bodyMat.color.setHex(0xf4f1e8);head.scale.set(.9,.8,1.05);addBall(headPivot,0xf4f1e8,0,-.04,.35,.25,.19,.27);addBall(headPivot,0x18191d,0,.02,.58,.07,.055,.05);for(const side of [-1,1]){const ear=addBall(headPivot,0xf4f1e8,side*.34,.34,-.02,.15,.28,.13);ear.rotation.z=side*-.42}for(const ex of [-.14,.14])addBall(headPivot,0x17191d,ex,.25,.34,.035,.045,.025)}
-// Extra silhouette and costume pieces so each fighter reads as a different character at a glance.
-if(name==='짱구'){
-  addBall(headPivot,0x17191d,-.13,.57,.28,.11,.10,.13);addBall(headPivot,0x17191d,.13,.57,.28,.11,.10,.13);
-  addBox(torsoPivot,0xf4d84c,0,-.05,.42,.62,.18,.13);
-  addBox(torsoPivot,0x4c9b55,0,-.43,.02,.56,.24,.48);
-}else if(name==='철수'){
-  addBall(headPivot,0x253b65,0,.48,-.24,.37,.17,.24);
-  addBox(headPivot,0x263d70,0,.38,.39,.62,.09,.23);
-  addBox(torsoPivot,0xeff4f8,0,.29,.05,.55,.13,.38);
-  addBox(torsoPivot,0x315c91,0,-.42,.02,.58,.2,.45);
-}else if(name==='유리'){
-  const bow1=addBall(headPivot,0xff6d9e,-.25,.68,.05,.19,.12,.12);bow1.rotation.z=-.45;
-  const bow2=addBall(headPivot,0xff6d9e,-.42,.68,.05,.16,.10,.11);bow2.rotation.z=.45;
-  addBox(torsoPivot,0xffd7e4,0,.24,.04,.52,.12,.36);
-  addBox(torsoPivot,0xe85d91,0,-.42,.02,.62,.18,.42);
-}else if(name==='훈이'){
-  addBall(headPivot,0x5a3b25,-.24,.48,.19,.16,.18,.2);addBall(headPivot,0x5a3b25,.24,.48,.19,.16,.18,.2);
-  addBox(torsoPivot,0xf0f0e6,0,.24,.03,.5,.11,.34);
-  addBox(torsoPivot,0x5ca56a,0,-.42,.02,.6,.2,.42);
-}else if(name==='맹구'){
-  addBall(headPivot,0xf0c6a2,0,-.08,.47,.14,.18,.12);
-  addBall(headPivot,0x3a332d,-.28,.47,-.02,.09,.11,.1);addBall(headPivot,0x3a332d,.28,.47,-.02,.09,.11,.1);
-  addBox(torsoPivot,0xd7c9a9,0,.25,.02,.5,.12,.35);
-}else if(name==='짱아'){
-  addBall(headPivot,0xf0c6a2,0,.12,.34,.32,.27,.3);
-  addBox(torsoPivot,0xf7d8dc,0,-.24,.12,.55,.2,.36);
-  addBall(torsoPivot,0xf0a8b9,0,-.42,.12,.23,.12,.2);
-}else if(name==='봉미선'){
-  addBall(headPivot,0x5a3024,-.34,.24,-.02,.19,.34,.25);addBall(headPivot,0x5a3024,.34,.24,-.02,.19,.34,.25);
-  addBall(headPivot,0x5a3024,.25,.56,-.12,.18,.17,.18);
-  addBox(torsoPivot,0xf0d9d5,0,.28,.02,.62,.13,.36);
-  addBox(torsoPivot,0xc94f6c,0,-.43,.02,.76,.24,.48);
-}else if(name==='신형만'){
-  addBall(headPivot,0x282522,0,.53,-.16,.38,.15,.22);
-  addBox(torsoPivot,0xf0f2f5,0,.28,.02,.62,.14,.4);
-  addBox(torsoPivot,0x315b91,0,-.38,.02,.78,.28,.48);
-  addBox(torsoPivot,0xc83f3f,0,.02,.25,.1,.42,.06);
-}else if(name==='원장님'){
-  addBall(headPivot,0xe4e1d6,-.34,.3,-.02,.15,.27,.18);addBall(headPivot,0xe4e1d6,.34,.3,-.02,.15,.27,.18);
-  for(const ex of [-.14,.14]){const lens=new THREE.Mesh(new THREE.TorusGeometry(.105,.022,6,16),mat(0x514b59));lens.position.set(ex,.22,.38);headPivot.add(lens)}
-  addBox(torsoPivot,0xf1edf2,0,.3,.02,.58,.13,.38);
-  addBox(torsoPivot,0x514579,0,-.38,.02,.8,.28,.48);
-}else if(name==='흰둥이'){
-  addBall(headPivot,0xf4f1e8,0,-.10,.52,.29,.22,.30);
-  addBall(headPivot,0x17191d,0,-.02,.76,.075,.055,.06);
-  const tail=addBall(torsoPivot,0xf4f1e8,0,.05,-.62,.12,.12,.38);tail.rotation.x=-.5;
+function makeFighter(name,color,x,z,playerFlag=false){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const skin=mat(0xf3c9a9,.62),ink=mat(0x211b1b,.72),shoe=mat(0x30313a,.75);
+ const part=(parent,geo,material,px,py,pz,sx=1,sy=1,sz=1,rz=0)=>{
+  const m=new THREE.Mesh(geo,material);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+ };
+ const ball=(p,c,px,py,pz,sx,sy,sz)=>part(p,new THREE.SphereGeometry(1,24,18),mat(c,.58),px,py,pz,sx,sy,sz);
+ const box=(p,c,px,py,pz,sx,sy,sz,rz=0)=>part(p,new THREE.BoxGeometry(sx,sy,sz),mat(c,.66),px,py,pz,sx,sy,sz,rz);
+ const capsule=(p,c,px,py,pz,r,len,rx=0,rz=0)=>{const m=part(p,new THREE.CapsuleGeometry(r,len,6,12),mat(c,.7),px,py,pz);m.rotation.set(rx,0,rz);return m};
+ const torsoPivot=new THREE.Group();torsoPivot.position.y=1.0;g.add(torsoPivot);
+ const torso=new THREE.Group();torsoPivot.add(torso);
+ const headPivot=new THREE.Group();headPivot.position.set(0,.7,0);torsoPivot.add(headPivot);
+ let bodyMat=mat(color,.65),head,characterScale=1;
+ const face=(w=.36,h=.37,d=.32)=>{head=ball(headPivot,0xf0c5a4,0,.14,.03,w,h,d);return head};
+ const eyes=(spacing=.135,y=.19,z=.33,size=.045)=>{for(const s of [-1,1]){ball(headPivot,0xffffff,s*spacing,y,z,size*1.6,size*1.7,.035);ball(headPivot,0x211b1b,s*spacing,y,z+.03,size*.72,size,.025);ball(headPivot,0xffffff,s*spacing-.01,y+.012,z+.052,.012,.014,.009)}};
+ const brows=(spacing=.14,y=.28,z=.34)=>{for(const s of [-1,1])box(headPivot,0x211b1b,s*spacing,y,z,.12,.025,.025,s*-.08)};
+ const smile=(y=.015,z=.35)=>{const m=part(headPivot,new THREE.TorusGeometry(.075,.012,6,18,Math.PI),ink,0,y,z);m.rotation.z=Math.PI};
+ const hairCap=(c,scale=1)=>{ball(headPivot,c,0,.39,-.015,.39*scale,.19*scale,.34*scale);};
+ const limbs=[];
+ const addHumanLimbs=(shirt,pants,shoeColor=0x30313a,legSpread=.2,armLen=.52)=>{
+  for(const side of [-1,1]){
+   const armPivot=new THREE.Group();armPivot.position.set(side*.43,.34,0);torsoPivot.add(armPivot);
+   capsule(armPivot,shirt,0,-.24,.01,.115,armLen);ball(armPivot,0xf0c5a4,0,-.49,.045,.12,.12,.12);
+   const legPivot=new THREE.Group();legPivot.position.set(side*legSpread,-.25,.015);g.add(legPivot);
+   capsule(legPivot,pants,0,-.22,0,.14,.37);part(legPivot,new THREE.SphereGeometry(.16,14,10),mat(shoeColor),0,-.45,.1,.9,.55,1.35);
+   limbs.push({armPivot,legPivot,side});
+  }
+ };
+ // Every human character gets its own silhouette, clothing blocks and face layout.
+ if(name==='짱구'){
+  characterScale=1.02;face(.39,.37,.34);eyes(.145,.2,.335,.045);brows(.15,.3,.35);smile();
+  // distinctive three-point black fringe and round side hair
+  hairCap(0x171719,1.04);ball(headPivot,0x171719,-.23,.34,.25,.16,.17,.13);ball(headPivot,0x171719,0,.43,.29,.12,.12,.1);ball(headPivot,0x171719,.23,.34,.25,.16,.17,.13);
+  ball(headPivot,0xef8b82,-.24,.03,.326,.075,.045,.025);ball(headPivot,0xef8b82,.24,.03,.326,.075,.045,.025);
+  box(torso,0xf4d52f,0,.02,0,.67,.55,.39);box(torso,0xe84b43,0,-.34,0,.68,.22,.4);box(torso,0x55a84f,0,-.56,0,.63,.2,.38);
+  addHumanLimbs(0xe84b43,0x55a84f,0x493c32,.2);
+ }else if(name==='철수'){
+  face(.36,.38,.32);eyes(.135,.2,.315,.04);brows(.14,.3,.32);smile();
+  hairCap(0x243b67,.98);ball(headPivot,0x243b67,0,.47,.06,.32,.15,.3);ball(headPivot,0x243b67,-.27,.35,.12,.13,.19,.2);ball(headPivot,0x243b67,.27,.35,.12,.13,.19,.2);
+  for(const s of [-1,1]){const ring=part(headPivot,new THREE.TorusGeometry(.105,.018,8,20),mat(0x253d70),s*.135,.2,.354);ring.scale.set(1,1,1)}
+  box(torso,0xeff4f7,0,.13,0,.64,.2,.37);box(torso,0x438bc6,0,-.13,0,.66,.43,.4);box(torso,0x263d70,0,-.43,0,.66,.2,.4);
+  addHumanLimbs(0x438bc6,0x263d70,0x263d70,.2);
+ }else if(name==='유리'){
+  face(.37,.37,.33);eyes(.14,.2,.325,.043);brows(.14,.3,.33);smile();
+  hairCap(0x4a2926,1.02);ball(headPivot,0x4a2926,-.3,.22,.02,.15,.29,.29);ball(headPivot,0x4a2926,.3,.22,.02,.15,.29,.29);
+  ball(headPivot,0xf56c9e,-.27,.58,.02,.19,.12,.13);ball(headPivot,0xf56c9e,-.43,.57,.02,.15,.1,.11);ball(headPivot,0xf56c9e,-.27,.58,.14,.1,.09,.06);
+  box(torso,0xffdbe7,0,.12,0,.65,.2,.38);box(torso,0xe85c91,0,-.18,0,.7,.48,.42);box(torso,0xe85c91,0,-.48,0,.66,.16,.4);
+  addHumanLimbs(0xe85c91,0xe85c91,0x9d435f,.2);
+ }else if(name==='훈이'){
+  face(.38,.39,.34);eyes(.14,.2,.33,.044);brows(.14,.3,.34);smile();
+  hairCap(0x69452c,.95);ball(headPivot,0x69452c,-.26,.33,.13,.14,.18,.2);ball(headPivot,0x69452c,.26,.33,.13,.14,.18,.2);
+  box(torso,0xf3f0e5,0,.12,0,.65,.18,.38);box(torso,0x63aa69,0,-.17,0,.69,.45,.42);box(torso,0x63aa69,0,-.47,0,.65,.16,.4);
+  addHumanLimbs(0x63aa69,0x536b49,0x354332,.2);
+ }else if(name==='맹구'){
+  face(.4,.4,.35);eyes(.14,.2,.34,.043);brows(.14,.3,.34);smile();
+  ball(headPivot,0x3b342e,0,.49,-.02,.12,.12,.12);
+  ball(headPivot,0xf0c5a4,0,-.01,.39,.105,.16,.075);
+  box(torso,0xf0e6c9,0,.12,0,.65,.2,.38);box(torso,0xa49a82,0,-.17,0,.69,.45,.42);box(torso,0x8b806a,0,-.47,0,.65,.16,.4);
+  addHumanLimbs(0xa49a82,0x8b806a,0x554e43,.2);
+ }else if(name==='짱아'){
+  characterScale=.74;torsoPivot.position.y=.7;torsoPivot.rotation.x=.58;headPivot.position.set(0,.62,.13);
+  face(.36,.34,.34);eyes(.12,.17,.33,.042);brows(.12,.26,.33);
+  ball(headPivot,0x4b2b22,0,.45,-.02,.2,.12,.17);ball(headPivot,0x4b2b22,-.24,.3,0,.12,.16,.16);ball(headPivot,0x4b2b22,.24,.3,0,.12,.16,.16);
+  ball(headPivot,0xf1a9bd,0,.55,.08,.15,.08,.12);
+  ball(torso,0xf2c2cd,0,-.02,-.12,.3,.28,.38);box(torso,0xf7dce1,0,-.28,-.12,.48,.14,.36);
+  // crawling baby: front arms and rear legs are short, planted close to the floor
+  for(const s of [-1,1]){
+   const armPivot=new THREE.Group();armPivot.position.set(s*.26,.05,.22);torsoPivot.add(armPivot);capsule(armPivot,0xf2c2cd,0,-.13,.12,.085,.22,.8);ball(armPivot,0xf0c5a4,0,-.25,.2,.1,.07,.12);
+   const legPivot=new THREE.Group();legPivot.position.set(s*.22,-.32,-.12);g.add(legPivot);capsule(legPivot,0xf2c2cd,0,-.08,-.05,.095,.2,.9);ball(legPivot,0xf0c5a4,0,-.17,.03,.11,.07,.13);
+   limbs.push({armPivot,legPivot,side:s});
+  }
+ }else if(name==='봉미선'){
+  characterScale=1.23;face(.4,.4,.35);eyes(.14,.2,.34,.044);brows(.14,.3,.34);smile();
+  hairCap(0x613528,1.08);ball(headPivot,0x613528,-.34,.18,-.03,.17,.31,.27);ball(headPivot,0x613528,.34,.18,-.03,.17,.31,.27);ball(headPivot,0x613528,.22,.52,-.1,.17,.16,.19);
+  box(torso,0xf7e5df,0,.12,0,.73,.2,.42);box(torso,0xd65a77,0,-.2,0,.78,.5,.46);box(torso,0x713c65,0,-.49,0,.72,.18,.43);
+  addHumanLimbs(0xd65a77,0x713c65,0x42314b,.23);
+ }else if(name==='신형만'){
+  characterScale=1.27;face(.39,.41,.34);eyes(.14,.21,.33,.043);brows(.14,.31,.33);smile();
+  hairCap(0x2d2926,.95);ball(headPivot,0x2d2926,-.29,.34,.02,.13,.2,.22);ball(headPivot,0x2d2926,.29,.34,.02,.13,.2,.22);
+  box(torso,0xffffff,0,.12,0,.75,.2,.43);box(torso,0x4c79ac,0,-.2,0,.79,.5,.47);box(torso,0x334e79,0,-.49,0,.74,.18,.43);
+  box(torso,0xc94443,0,-.12,.235,.09,.43,.035);
+  addHumanLimbs(0x4c79ac,0x334e79,0x292b32,.23);
+ }else if(name==='원장님'){
+  characterScale=1.2;face(.41,.41,.35);eyes(.14,.21,.34,.04);brows(.14,.31,.34);smile();
+  ball(headPivot,0xe5e1d8,0,.42,-.03,.4,.17,.34);ball(headPivot,0xe5e1d8,-.32,.2,-.02,.13,.25,.2);ball(headPivot,0xe5e1d8,.32,.2,-.02,.13,.25,.2);
+  for(const s of [-1,1])part(headPivot,new THREE.TorusGeometry(.11,.018,8,20),mat(0x4a4350),s*.14,.2,.36);
+  box(torso,0xffffff,0,.12,0,.73,.2,.42);box(torso,0x554b7b,0,-.2,0,.79,.5,.46);box(torso,0x3c355d,0,-.49,0,.75,.18,.43);
+  addHumanLimbs(0x554b7b,0x3c355d,0x292532,.23);
+ }else if(name==='흰둥이'){
+  characterScale=.82;torsoPivot.position.y=.68;torsoPivot.rotation.x=Math.PI/2;
+  // Dog torso is horizontal, with four short legs, muzzle, floppy ears and curled tail.
+  ball(torso,0xf4f1e8,0,0,-.05,.38,.42,.82);
+  headPivot.position.set(0,.02,.73);headPivot.rotation.x=-.08;
+  ball(headPivot,0xf5f2e9,0,.1,.03,.35,.31,.37);
+  ball(headPivot,0xf5f2e9,-.3,.12,-.02,.12,.25,.14);ball(headPivot,0xf5f2e9,.3,.12,-.02,.12,.25,.14);
+  ball(headPivot,0xf5f2e9,0,-.06,.29,.24,.16,.24);ball(headPivot,0x17191d,0,-.01,.49,.075,.06,.07);
+  for(const s of [-1,1])ball(headPivot,0x17191d,s*.14,.18,.33,.035,.045,.025);
+  for(const s of [-1,1]){const armPivot=new THREE.Group();armPivot.position.set(s*.25,.03,.32);torsoPivot.add(armPivot);capsule(armPivot,0xf4f1e8,0,-.18,0,.09,.25);const legPivot=new THREE.Group();legPivot.position.set(s*.25,-.12,-.52);torsoPivot.add(legPivot);capsule(legPivot,0xf4f1e8,0,-.15,0,.095,.25);ball(legPivot,0xf4f1e8,0,-.29,.06,.11,.07,.15);limbs.push({armPivot,legPivot,side:s})}
+  const tail=ball(torso,0xf4f1e8,0,.24,-.82,.09,.1,.3);tail.rotation.x=-.8;
+ }else{
+  face();eyes();brows();box(torso,color,0,0,0,.65,.7,.4);addHumanLimbs(color,0x30313a);
+ }
+ const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57*characterScale,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
+ g.scale.setScalar(characterScale);
+ return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0,character:name};
 }
-const limbs=[];for(const side of [-1,1]){const armPivot=new THREE.Group();armPivot.position.set(side*.49,.48,0);torsoPivot.add(armPivot);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.53,5,9),bodyMat);arm.position.y=-.27;arm.rotation.z=side*-.12;arm.castShadow=true;armPivot.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),skin);hand.position.set(0,-.57,.02);armPivot.add(hand);const legPivot=new THREE.Group();legPivot.position.set(side*.22,-.36,0);g.add(legPivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.48,5,9),shoe);leg.position.y=-.27;leg.castShadow=true;legPivot.add(leg);limbs.push({armPivot,legPivot,side})}
-const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
-return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0}}
 const fighters=[];let player,playing=false;
 const characterNames=['짱구','철수','유리','훈이','맹구','짱아','봉미선','신형만','원장님','흰둥이'];
 const charColors=[0xe7a94b,0x4f91d0,0xe87d9a,0x79b86b,0x9a8a74,0xf2c7a2,0xc95e73,0x5476a8,0x7453a2,0xf0eee2];
@@ -138,35 +180,7 @@ $('startOnline').onclick=async()=>{if(roomData?.host!==playerId)return;try{await
 function syncRemotePlayers(ps){for(const [id,p] of Object.entries(ps)){if(id===playerId)continue;let f=fighters.find(x=>x.netId===id);if(!f){f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;fighters.push(f)}f.targetX=p.x||0;f.targetZ=p.z||0;f.targetY=p.y||0;f.alive=p.alive!==false;if(!f.alive)scene.remove(f.g);else if(!scene.children.includes(f.g))scene.add(f.g);f.name=p.character||'PLAYER'}for(const f of fighters){if(f.remote&&!ps[f.netId]){f.alive=false;scene.remove(f.g)}}}
 function startOnlineGame(ps){mode='multi';startMatch(8,1,true,ps)}
 function startMatch(count,level,online=false,ps={}){for(const f of fighters)scene.remove(f.g);fighters.length=0;const roster=online?Object.entries(ps):[[playerId,{character:chosenCharacter,x:-6,z:0}]];player=makeFighter(chosenCharacter,charColors[characterNames.indexOf(chosenCharacter)]||0xffbd4a,-6,0,true);player.netId=playerId;applyCharacter(player,chosenCharacter);fighters.push(player);if(online){for(const [id,p] of roster){if(id===playerId)continue;const f=makeFighter(p.character||'PLAYER',charColors[characterNames.indexOf(p.character)]||0x8bb4d0,p.x||0,p.z||0,false);f.netId=id;f.remote=true;f.targetX=p.x||0;f.targetZ=p.z||0;applyCharacter(f,p.character);fighters.push(f)}}else{for(let i=0;i<count-1;i++){const a=i/count*Math.PI*2;const botName=characterNames[(i+1)%characterNames.length];const f=makeFighter(botName,charColors[(i+1)%charColors.length],Math.cos(a)*7,Math.sin(a)*5,false);applyCharacter(f,botName);f.aiLevel=level;fighters.push(f)}}playing=true;$('overlay').style.display='none';$('mobileControls').style.display='block';$('status').textContent='ROUND 1 · '+fighters.length+' FIGHTERS';toast('FIGHT! 함정과 구멍을 조심하세요!')}
-function applyCharacter(f,name){
-  const big=['봉미선','신형만','원장님'].includes(name),small=['짱아','흰둥이'].includes(name);
-  f.g.scale.setScalar(big?1.28:small?.78:1);f.character=name;
-  // Character-specific body proportions, not just a global scale change.
-  if(name==='짱구'){f.head.scale.set(1.02,1.02,1.02);f.torso.scale.set(.94,1.02,.9)}
-  if(name==='철수'){f.head.scale.set(.94,1.02,.94);f.torso.scale.set(.94,1.05,.92)}
-  if(name==='유리'){f.head.scale.set(1.03,1.04,1);f.torso.scale.set(.92,1,.9)}
-  if(name==='훈이'){f.head.scale.set(1.04,1.02,1);f.torso.scale.set(1,1.02,.96)}
-  if(name==='맹구'){f.head.scale.set(1.08,1.02,1.02);f.torso.scale.set(1.02,1,.98)}
-  if(name==='짱아'){
-    f.g.scale.setScalar(.72);f.torsoPivot.position.set(0,.78,0);f.torsoPivot.rotation.x=.58;
-    f.torso.scale.set(.82,.78,.82);f.head.scale.set(1.22,1.12,1.12);
-    f.headPivot.position.set(0,.72,.12);
-    for(const l of f.limbs){l.legPivot.position.set(l.side*.19,-.25,.02);l.armPivot.position.set(l.side*.38,.35,.08);l.legPivot.scale.set(.82,.72,.82);l.armPivot.scale.set(.86,.82,.86)}
-  }
-  if(name==='봉미선'){f.torso.scale.set(1.22,1.18,1.12);f.head.scale.set(1.08,1.04,1.04)}
-  if(name==='신형만'){f.torso.scale.set(1.24,1.12,1.12);f.head.scale.set(1.02,1.02,1)}
-  if(name==='원장님'){f.torso.scale.set(1.2,1.16,1.1);f.head.scale.set(1.08,1.05,1.04)}
-  if(name==='흰둥이'){
-    f.g.scale.setScalar(.78);f.torsoPivot.position.set(0,.72,0);f.torsoPivot.rotation.x=Math.PI/2;
-    f.torso.scale.set(1.12,.9,1.65);f.head.scale.set(.92,.82,1.02);
-    f.headPivot.position.set(0,.12,.72);f.headPivot.rotation.set(0,0,0);
-    for(const l of f.limbs){
-      l.armPivot.position.set(l.side*.34,.28,0);l.armPivot.rotation.set(0,0,0);
-      l.legPivot.position.set(l.side*.34,-.24,-.38);l.legPivot.rotation.set(0,0,0);
-      l.armPivot.scale.set(.92,.82,.92);l.legPivot.scale.set(.92,.82,.92);
-    }
-  }
-}
+function applyCharacter(f,name){f.character=name;}
 function reset(){chosenCharacter=$('character').value;difficulty=Number($('difficulty').value);startMatch(Number($('fighterCount').value),difficulty,false)}
 const toastEl=document.getElementById('toast');function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.style.opacity=0,1300)}
 document.getElementById('play').onclick=reset;const keys={};let mobileMoveX=0,mobileMoveY=0,mobilePointer=null;
