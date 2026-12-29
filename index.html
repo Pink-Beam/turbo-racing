@@ -245,14 +245,24 @@ function renderPlayerHud(){
    previewScene.add(new THREE.HemisphereLight(0xe4f2ff,0x344052,2.4));
    const key=new THREE.DirectionalLight(0xffe2bf,3);key.position.set(-2,4,4);previewScene.add(key);
    const rim=new THREE.DirectionalLight(0x78bfff,1.5);rim.position.set(2,2,-3);previewScene.add(rim);
-   f.g.updateMatrixWorld(true);
-   const model=f.g.clone(true);model.position.set(0,0,0);model.rotation.set(0,0,0);model.scale.setScalar(1.02);
-   model.traverse(o=>{if(o.isSprite)o.visible=false;if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false}});
+   // Dedicated deterministic preview mannequin; never clone the live fighter.
+   const model=new THREE.Group(),skin=new THREE.MeshStandardMaterial({color:0xf0c6a0,roughness:.82}),shirt=new THREE.MeshStandardMaterial({color:Number(f.color)||chosenColor,roughness:.68}),pants=new THREE.MeshStandardMaterial({color:0x303746,roughness:.82});
+   function previewPart(geometry,material,x,y,z,sx=1,sy=1,sz=1){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.frustumCulled=false;model.add(mesh);return mesh}
+   previewPart(new THREE.SphereGeometry(.34,20,16),shirt,0,1.08,0,1,.95,.62);
+   previewPart(new THREE.SphereGeometry(.23,20,16),skin,0,1.55,0,1,1,.92);
+   const eyeMat=new THREE.MeshBasicMaterial({color:0x17202b});
+   previewPart(new THREE.SphereGeometry(.055,12,10),eyeMat,-.085,1.58,.2,.7,.7,.5);
+   previewPart(new THREE.SphereGeometry(.055,12,10),eyeMat,.085,1.58,.2,.7,.7,.5);
+   for(const side of [-1,1]){
+    const arm=previewPart(new THREE.CapsuleGeometry(.095,.43,4,8),shirt,side*.43,1.12,0);arm.rotation.z=side*-.18;
+    previewPart(new THREE.SphereGeometry(.105,12,10),skin,side*.48,.78,.02);
+    const leg=previewPart(new THREE.CapsuleGeometry(.105,.48,4,8),pants,side*.15,.48,0);leg.rotation.z=side*-.04;
+    previewPart(new THREE.SphereGeometry(.12,12,10),pants,side*.15,.16,.06,1,.55,1.25);
+   }
    previewScene.add(model);model.updateMatrixWorld(true);previewScene.updateMatrixWorld(true);
-   const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
-   const height=Math.max(size.y,1.8),previewCamera=new THREE.PerspectiveCamera(32,1,.1,40);
-   const distance=(height*.5)/Math.tan(THREE.MathUtils.degToRad(previewCamera.fov*.5))*1.28;
-   previewCamera.position.set(center.x,center.y,center.z+distance);previewCamera.lookAt(center);previewCamera.updateProjectionMatrix();previewCamera.updateMatrixWorld(true);
+   const center=new THREE.Vector3(0,.88,0),height=1.95,previewCamera=new THREE.PerspectiveCamera(32,1,.1,40);
+   const distance=(height*.5)/Math.tan(THREE.MathUtils.degToRad(previewCamera.fov*.5))*1.65;
+   previewCamera.position.set(0,.9,distance);previewCamera.lookAt(center);previewCamera.updateProjectionMatrix();previewCamera.updateMatrixWorld(true);
    const previewRenderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
    previewRenderer.setPixelRatio(1);previewRenderer.setClearColor(0x000000,0);previewRenderer.outputColorSpace=THREE.SRGBColorSpace;
    previewRenderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:inherit';
