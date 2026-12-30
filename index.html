@@ -1078,6 +1078,7 @@ function loadRealHumanModel(f){
   f.realModelMixer=new THREE.AnimationMixer(model);
   const findClip=words=>f.realModelAnimations.find(c=>words.some(w=>c.name.toLowerCase().includes(w)));
   const clips={idle:findClip(['idle','stand']),walk:findClip(['walk']),run:findClip(['run']),jump:findClip(['jump'])};
+  f.hasLocomotionAnimation=!!(clips.walk||clips.run);
   f.realModelActions={};
   for(const [key,clip] of Object.entries(clips)){
    if(clip){const action=f.realModelMixer.clipAction(clip);action.enabled=true;action.setEffectiveTimeScale(1);f.realModelActions[key]=action}
@@ -1303,7 +1304,7 @@ function animateBody(f,dt,moving){
  }
  if(f.pushAnim>0){const p=Math.min(1,f.pushAnim/.38);for(const limb of f.limbs){if(limb.side===1){limb.armPivot.rotation.x=-1.35*(1-p*.25);limb.armPivot.rotation.z=-.12-p*.25}}}
  if(f.modelMotionPivot){
-  const isStaticCreature=!f.realModelActions;
+  const isStaticCreature=!f.hasLocomotionAnimation;
   if(isStaticCreature){
    const gait=moving&&f.grounded?Math.abs(Math.sin(f.phase*2)):0;
    const speciesHop=f.character==='캥거루'?.075:f.character==='골리앗'?.035:f.character==='번개늑대'?.05:.042;
