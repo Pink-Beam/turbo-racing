@@ -303,6 +303,7 @@ function renderCharacterPicker(selectId,gridId,previewId){
 renderCharacterPicker('multiCharacter','multiCharacterGrid','multiCharacterPreview');renderCharacterPicker('waitingCharacter','waitingCharacterGrid','waitingCharacterPreview');if(roomCode)update(ref(db,'rooms/'+roomCode+'/players/'+playerId),{character:chosenCharacter}).catch(e=>toast('캐릭터 변경 실패: '+e.message))});
 }
 
+renderCharacterPicker('character','singleCharacterGrid','singleCharacterPreview');
 renderCharacterPicker('multiCharacter','multiCharacterGrid','multiCharacterPreview');
 renderCharacterPicker('waitingCharacter','waitingCharacterGrid','waitingCharacterPreview');
 function showMenu(which){['nicknameMenu','homeMenu','singleMenu','multiMenu','waitingMenu','resultMenu'].forEach(id=>$(id).style.display='none');if(which)$(which).style.display=which==='homeMenu'?'grid':'block';$('menuHint').style.display=which==='homeMenu'?'block':'none'}
