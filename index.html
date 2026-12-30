@@ -359,9 +359,10 @@ function mapBuildMountainRidge(root,theme,axis,offset,index){
 }
 function buildDistantLandforms(root,theme,index){
  // Raised, irregular cliff silhouettes surround the platform without enclosing its open edges.
- mapBuildMountainRidge(root,theme,'back',-21,index);
- mapBuildMountainRidge(root,theme,'side',-19,index+1);
- mapBuildMountainRidge(root,theme,'side',19,index+2);
+ // Keep the mountain skyline behind the imported landmarks, never in front of the hero models.
+ mapBuildMountainRidge(root,theme,'back',-41,index);
+ mapBuildMountainRidge(root,theme,'side',-27,index+1);
+ mapBuildMountainRidge(root,theme,'side',27,index+2);
  const rearMat=mapMat(theme.side,.98,.03);
  for(const side of [-1,1])for(let i=0;i<9;i++){
   const x=side*(19+i*.72),h=6+(i%4)*2.7,z=-19-(i%3)*2;
@@ -383,7 +384,7 @@ const mapAssetLoader=new GLTFLoader();
 const mapAssetCache=new Map();
 const MAP_LANDMARKS={
  hell:[
-  {file:'dark-fantasy-castle.glb',height:11.5,x:0,y:0,z:-27,yaw:0},
+  {file:'dark-fantasy-castle.glb',height:15.5,x:0,y:0,z:-28,yaw:0},
   {file:'destroyed-building-ruins.glb',height:8.5,x:-12,y:0,z:-25,yaw:.32}
  ],
  forge:[
