@@ -76,6 +76,13 @@ jobs:
           download https://mint.gg/free-3d-models/download/ancient-ruins.glb ancient-ruins.glb
           download https://mint.gg/free-3d-models/download/space-station-module.glb space-station-module.glb
           download https://mint.gg/free-3d-models/download/granite-cliff-rock.glb granite-cliff-rock.glb
+          download https://mint.gg/free-3d-models/download/cartoon-gorilla.glb cartoon-gorilla.glb
+          download https://mint.gg/free-3d-models/download/cartoon-wolf.glb cartoon-wolf.glb
+          download https://mint.gg/paper-files/dec646/tyrant-dinosaur.glb tyrant-dinosaur.glb
+          download https://mint.gg/paper-files/dec646/winged-dragon.glb winged-dragon.glb
+          download https://mint.gg/paper-files/dec646/giant-beetle.glb giant-beetle.glb
+          download https://mint.gg/paper-files/dec646/one-eyed-monster.glb one-eyed-monster.glb
+          download https://mint.gg/free-3d-models/download/cartoon-kangaroo.glb cartoon-kangaroo.glb
 
       - name: Commit assets to the game repository
         shell: bash
