@@ -72,6 +72,9 @@ jobs:
           download https://mint.gg/free-3d-models/download/red-suspension-bridge.glb red-suspension-bridge.glb
           download https://mint.gg/free-3d-models/download/shipwreck.glb shipwreck.glb
           download https://mint.gg/free-3d-models/download/quartz-crystal-cluster.glb quartz-crystal-cluster.glb
+          download https://mint.gg/free-3d-models/download/ancient-ruins.glb ancient-ruins.glb
+          download https://mint.gg/free-3d-models/download/space-station-module.glb space-station-module.glb
+          download https://mint.gg/free-3d-models/download/granite-cliff-rock.glb granite-cliff-rock.glb
 
       - name: Commit assets to the game repository
         shell: bash
