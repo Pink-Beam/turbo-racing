@@ -626,22 +626,22 @@ function makeFighter(name,color,x,z,playerFlag=false){
 }
 const humanModelLoader=new GLTFLoader();
 const humanModelUrls={
- '밸런스':'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
- '골리앗':'https://characters.vinish.dev/h1-base-bodies/man-heavy.glb',
- '번개':'https://characters.vinish.dev/h1-base-bodies/woman-athletic.glb',
- '레슬러':'https://characters.vinish.dev/h1-base-bodies/man-athletic.glb',
- '파워맨':'https://characters.vinish.dev/h1-base-bodies/man-tall.glb',
- '바위':'https://characters.vinish.dev/h1-base-bodies/woman-heavy.glb',
- '꼬마':'https://characters.vinish.dev/h1-base-bodies/woman-short.glb',
- '점프맨':'https://characters.vinish.dev/h1-base-bodies/woman-slim.glb'
+ '밸런스':'./assets/models/man-average.glb',
+ '골리앗':'./assets/models/man-heavy.glb',
+ '번개':'./assets/models/woman-athletic.glb',
+ '레슬러':'./assets/models/man-athletic.glb',
+ '파워맨':'./assets/models/man-tall.glb',
+ '바위':'./assets/models/woman-heavy.glb',
+ '꼬마':'./assets/models/woman-short.glb',
+ '점프맨':'./assets/models/woman-slim.glb'
 };
 const humanModelTargetHeights={밸런스:2.02,골리앗:2.48,번개:1.94,레슬러:2.32,파워맨:2.18,바위:2.36,꼬마:1.58,점프맨:1.98};
 const humanModelCache=new Map();
 const humanAnimationClips=Object.create(null);
 const humanAnimationPackUrls={
- actions:'https://characters.vinish.dev/vd-humanoid/a6-actions.glb',
- combat:'https://characters.vinish.dev/vd-humanoid/a7-unarmed-combat.glb',
- jumps:'https://characters.vinish.dev/vd-humanoid/a4-jumps-climbing.glb'
+ actions:'./assets/models/a6-actions.glb',
+ combat:'./assets/models/a7-unarmed-combat.glb',
+ jumps:'./assets/models/a4-jumps-climbing.glb'
 };
 const humanAnimationLibraryReady=Promise.all(Object.entries(humanAnimationPackUrls).map(async ([pack,url])=>{
  try{const gltf=await humanModelLoader.loadAsync(url);for(const clip of gltf.animations||[]){humanAnimationClips[clip.name.trim().toLowerCase()]=clip}console.info('[RUMBLE][ANIM] loaded',pack,Object.keys(humanAnimationClips).length)}
