@@ -319,6 +319,50 @@ function buildMapEnvironment(index,theme){
   mapAdd(root,new THREE.SphereGeometry(3.7,24,18),mapMat(0xc95c37,.55,.04,0x742612,.3),0,14,-30);
   mapLight(root,0,8,-14,0xff7144,95,35);
  }
+ // Fine floor dressing gives the playable surface the same visual language as the skyline.
+ const floorInlay=mapMat(theme.glow,.28,.72,theme.glow,.48);
+ const floorRivet=mapMat(theme.metal>.5?0xc0c8d0:theme.top,.4,.78);
+ for(const side of [-1,1]){
+  mapBox(root,0,.083,side*10.98,30,.025,.13,theme.side,.72,theme.metal);
+  mapBox(root,side*14.98,.083,0,.13,.025,21,theme.side,.72,theme.metal);
+  for(let i=0;i<12;i++){
+   const x=-13.2+i*2.4;
+   mapBox(root,x,.092,side*10.98,.9,.018,.045,theme.glow,.3,.62,0,0,0,theme.glow);
+   mapAdd(root,new THREE.SphereGeometry(.055,8,6),floorRivet,x,.105,side*10.65);
+  }
+ }
+ if(theme.style==='hell'||theme.style==='ruins'||theme.style==='canyon'){
+  for(const side of [-1,1])for(let i=0;i<5;i++){
+   const x=side*(7+i*1.65),z=side*(i%2?8.8:9.4);
+   mapBeam(root,[x-.75,.105,z-.4],[x+.25,.105,z+.2],.035,theme.glow,floorInlay);
+   mapBeam(root,[x+.25,.105,z+.2],[x+.65,.105,z+.7],.025,theme.glow,floorInlay);
+  }
+ }
+ if(theme.style==='forge'||theme.style==='space'||theme.style==='neon'){
+  for(let i=0;i<13;i++){
+   const x=-14+i*2.33;
+   mapBox(root,x,.091,0,.035,.018,19,theme.glow,.24,.8,0,0,0,theme.glow);
+   if(i%2===0)for(const side of [-1,1])mapAdd(root,new THREE.CylinderGeometry(.07,.07,.025,12),floorRivet,x,.105,side*9.8,Math.PI/2);
+  }
+ }
+ if(theme.style==='ice'){
+  for(const side of [-1,1])for(const x of [-12,-7,7,12]){
+   mapAdd(root,new THREE.OctahedronGeometry(.35,1),floorInlay,x,.12,side*8.8,0,0,0,1,.16,1);
+   mapAdd(root,new THREE.TorusGeometry(.48,.022,6,28),floorRivet,x,.115,side*8.8,Math.PI/2);
+  }
+ }
+ if(theme.style==='jungle'||theme.style==='pirate'||theme.style==='harbor'){
+  for(const side of [-1,1])for(let i=0;i<9;i++){
+   const z=side*(3+i*.82);
+   mapBox(root,0,.09,z,29,.022,.035,theme.side,.86,.16);
+   if(theme.style==='harbor'||theme.style==='pirate')for(const x of [-13,-9,-5,5,9,13])mapAdd(root,new THREE.CylinderGeometry(.035,.035,.025,8),floorRivet,x,.11,z);
+  }
+ }
+ // Four sculpted corner plates make the edge treatment feel built rather than flat.
+ for(const x of [-14.4,14.4])for(const z of [-10.4,10.4]){
+  mapAdd(root,new THREE.BoxGeometry(1.1,.06,1.1),mapMat(theme.side,.52,theme.metal),x,.09,z,0,Math.PI/4);
+  mapAdd(root,new THREE.TorusGeometry(.34,.035,8,24),floorInlay,x,.135,z,Math.PI/2);
+ }
  // Shared set dressing: broken stone teeth, edge pylons and animated hazard warning lamps.
  const rockColors={hell:0x382421,forge:0x30383a,ice:0x7395a4,jungle:0x536247,harbor:0x34535b,space:0x3a4562,ruins:0x5d5350,pirate:0x49372a,neon:0x26233f,canyon:0x694239};
  for(const side of [-1,1]){
