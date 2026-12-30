@@ -227,7 +227,7 @@ function makeFighter(name,color,x,z,playerFlag=false){
  const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57*characterScale,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
  g.scale.setScalar(characterScale);
- return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0,character:name};
+ return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,spawnGrace:0,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0,character:name};
 }
 const fighters=[];let player,playing=false,matchFinished=false;
 const characterNames=['파이터'];
