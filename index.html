@@ -379,9 +379,94 @@ function buildDistantLandforms(root,theme,index){
   }
  }
 }
+const mapAssetLoader=new GLTFLoader();
+const mapAssetCache=new Map();
+const MAP_LANDMARKS={
+ hell:[
+  {file:'dark-fantasy-castle.glb',height:11.5,x:0,y:0,z:-27,yaw:0},
+  {file:'destroyed-building-ruins.glb',height:8.5,x:-12,y:0,z:-25,yaw:.32}
+ ],
+ forge:[
+  {file:'medieval-blacksmith-forge.glb',height:7.8,x:-7,y:0,z:-23,yaw:.25},
+  {file:'medieval-blacksmith-forge.glb',height:7.2,x:7,y:0,z:-25,yaw:-.35}
+ ],
+ ice:[
+  {file:'iceberg-model.glb',height:13.5,x:0,y:0,z:-26,yaw:.3},
+  {file:'quartz-crystal-cluster.glb',height:6.2,x:-10,y:0,z:-22,yaw:.4},
+  {file:'quartz-crystal-cluster.glb',height:5.6,x:10,y:0,z:-24,yaw:-.5}
+ ],
+ jungle:[
+  {file:'jungle-temple-ruins.glb',height:11.5,x:0,y:0,z:-26,yaw:.12},
+  {file:'ancient-ruins.glb',height:7.5,x:11,y:0,z:-23,yaw:-.3}
+ ],
+ harbor:[
+  {file:'abandoned-lighthouse.glb',height:10.8,x:-11,y:0,z:-25,yaw:.3},
+  {file:'container-port-terminal.glb',height:9.2,x:10,y:0,z:-25,yaw:-.25},
+  {file:'shipwreck.glb',height:7.8,x:0,y:0,z:-24,yaw:.12}
+ ],
+ space:[
+  {file:'rotating-ring-space-station.glb',height:12.5,x:0,y:7.5,z:-29,yaw:.18},
+  {file:'space-station-module.glb',height:6.8,x:-12,y:0,z:-25,yaw:.6},
+  {file:'space-station-module.glb',height:6.8,x:12,y:0,z:-25,yaw:-.6}
+ ],
+ ruins:[
+  {file:'destroyed-building-ruins.glb',height:12.5,x:-6,y:0,z:-26,yaw:.08},
+  {file:'castle-ruins.glb',height:10.5,x:9,y:0,z:-25,yaw:-.26}
+ ],
+ pirate:[
+  {file:'pirate-ship.glb',height:12.2,x:0,y:0,z:-27,yaw:0},
+  {file:'shipwreck.glb',height:6.5,x:11,y:0,z:-23,yaw:-.35}
+ ],
+ neon:[
+  {file:'cyberpunk-city-building.glb',height:15,x:-9,y:0,z:-27,yaw:.12},
+  {file:'cyberpunk-city-building.glb',height:13,x:1,y:0,z:-30,yaw:-.08},
+  {file:'cyberpunk-city-building.glb',height:14,x:11,y:0,z:-26,yaw:.18}
+ ],
+ canyon:[
+  {file:'red-suspension-bridge.glb',width:29,x:0,y:2.2,z:-24,yaw:0},
+  {file:'granite-cliff-rock.glb',height:10.5,x:-14,y:0,z:-23,yaw:.2},
+  {file:'granite-cliff-rock.glb',height:10.5,x:14,y:0,z:-23,yaw:-.2}
+ ]
+};
+function loadMapLandmark(root,placement){
+ if(!mapAssetCache.has(placement.file)){
+  const url='./assets/models/'+placement.file;
+  mapAssetCache.set(placement.file,mapAssetLoader.loadAsync(url));
+ }
+ mapAssetCache.get(placement.file).then(gltf=>{
+  if(root.parent!==arena)return;
+  const model=gltf.scene.clone(true);model.name='highDetailLandmark-'+placement.file;
+  model.traverse(o=>{
+   if(o.isMesh){
+    o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+    if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials){m.side=THREE.DoubleSide;m.needsUpdate=true}}
+   }
+  });
+  model.rotation.y=placement.yaw||0;
+  model.updateMatrixWorld(true);
+  const initialBounds=new THREE.Box3().setFromObject(model),initialSize=initialBounds.getSize(new THREE.Vector3());
+  const scale=placement.width?placement.width/Math.max(initialSize.x,.001):(placement.height||8)/Math.max(initialSize.y,.001);
+  model.scale.setScalar(scale);model.updateMatrixWorld(true);
+  const fittedBounds=new THREE.Box3().setFromObject(model);
+  model.position.set(placement.x||0,(placement.y||0)-fittedBounds.min.y,placement.z??-25);
+  root.add(model);
+  if(placement.emissiveTint){
+   model.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.emissive)m.emissive.lerp(new THREE.Color(placement.emissiveTint),.2)}}});
+  }
+  console.info('[RUMBLE][MAP_ASSET] loaded',placement.file,'triangles/model-ready');
+ }).catch(err=>{
+  console.error('[RUMBLE][MAP_ASSET] failed',placement.file,err);
+  if(root.parent===arena&&!root.userData.assetWarningShown){root.userData.assetWarningShown=true;console.warn('[RUMBLE][MAP_ASSET] check assets/models and Pages deployment')}
+ });
+}
+function buildMapLandmarks(root,theme){
+ for(const placement of MAP_LANDMARKS[theme.style]||[])loadMapLandmark(root,placement);
+}
+
 function buildMapEnvironment(index,theme){
  mapAnimators=[];
  const root=new THREE.Group();root.name='map-environment-'+index;arena.add(root);mapObjects.push(root);
+ buildMapLandmarks(root,theme);
  const edgeMat=mapMat(theme.metal>.5?0x202a35:theme.side,.62,theme.metal);
  const trimMat=mapMat(theme.glow,.28,.7,theme.glow,.8);
  buildDistantLandforms(root,theme,index);
