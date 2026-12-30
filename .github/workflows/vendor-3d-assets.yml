@@ -31,6 +31,9 @@ jobs:
           download() {
             local url="$1"
             local name="$2"
+            if [[ "$url" != http* ]]; then
+              url="https://characters.vinish.dev/${url}"
+            fi
             echo "Downloading $name from $url"
             curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
               --connect-timeout 20 --max-time 240 \
