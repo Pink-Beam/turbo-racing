@@ -235,6 +235,8 @@ const colorNames=['선셋 오렌지','스카이 블루','체리 핑크','라임 
 const charColors=[0xe7a94b,0x4f91d0,0xe87d9a,0x79b86b,0x9a8a74,0xf2c7a2,0xc95e73,0x5476a8,0x7453a2,0xf0eee2];
 let chosenCharacter='파이터',chosenColor=charColors[0],mode='single',difficulty=1,roomCode='',playerId=crypto.randomUUID(),roomListener=null,roomStatusListener=null,roomStartPoll=null,roomStartLastStatus=null,roomStartPollErrorShown=false,roomData=null,lastNet=0,netPlayers={},roomMatchId=null,finishHandled=false,nickname='',lastImpulseId=null;
 const $=id=>document.getElementById(id);
+function submitNickname(){const value=$('nicknameInput').value.trim().replace(/\s+/g,' ');if(value.length<2||value.length>12){alert('닉네임은 2~12자로 입력해 주세요.');return}nickname=value;try{localStorage.setItem('rumbleNickname',nickname)}catch(e){}showMenu('homeMenu')}
+$('nicknameSubmit').type='button';$('nicknameSubmit').addEventListener('click',submitNickname);
 function fillChars(id){$(id).innerHTML=charColors.map((c,i)=>'<option value="'+c+'">'+colorNames[i]+'</option>').join('');$(id).value=String(chosenColor)}
 ['character','multiCharacter','waitingCharacter'].forEach(fillChars);
 function renderCharacterPicker(selectId,gridId,previewId){
@@ -247,8 +249,8 @@ function renderCharacterPicker(selectId,gridId,previewId){
 renderCharacterPicker('multiCharacter','multiCharacterGrid','multiCharacterPreview');
 renderCharacterPicker('waitingCharacter','waitingCharacterGrid','waitingCharacterPreview');
 function showMenu(which){['nicknameMenu','homeMenu','singleMenu','multiMenu','waitingMenu','resultMenu'].forEach(id=>$(id).style.display='none');if(which)$(which).style.display=which==='homeMenu'?'grid':'block';$('menuHint').style.display=which==='homeMenu'?'block':'none'}
-const savedNickname=localStorage.getItem('rumbleNickname')||'';$('nicknameInput').value=savedNickname;showMenu('nicknameMenu');renderMapPicker('singleMapPicker');renderMapPicker('waitingMapPicker');renderMapPicker('resultMapPicker');
-$('nicknameSubmit').onclick=()=>{const value=$('nicknameInput').value.trim().replace(/\s+/g,' ');if(value.length<2||value.length>12){toast('닉네임은 2~12자로 입력해 주세요.');return}nickname=value;localStorage.setItem('rumbleNickname',nickname);showMenu('homeMenu')};
+let savedNickname='';try{savedNickname=localStorage.getItem('rumbleNickname')||''}catch(e){}$('nicknameInput').value=savedNickname;showMenu('nicknameMenu');renderMapPicker('singleMapPicker');renderMapPicker('waitingMapPicker');renderMapPicker('resultMapPicker');
+$('nicknameSubmit').onclick=submitNickname;
 $('nicknameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('nicknameSubmit').click()});
 $('singleBtn').onclick=()=>{mode='single';showMenu('singleMenu');renderMapPicker('singleMapPicker')};$('multiBtn').onclick=()=>{mode='multi';showMenu('multiMenu')};$('backHome1').onclick=$('backHome2').onclick=()=>showMenu('homeMenu');
 $('character').onchange=e=>{chosenColor=Number(e.target.value)};$('multiCharacter').onchange=e=>{chosenColor=Number(e.target.value);renderCharacterPicker('multiCharacter','multiCharacterGrid','multiCharacterPreview')};$('waitingCharacter').onchange=e=>{chosenColor=Number(e.target.value);renderCharacterPicker('waitingCharacter','waitingCharacterGrid','waitingCharacterPreview');if(roomCode)update(ref(db,'rooms/'+roomCode+'/players/'+playerId),{character:'파이터',color:chosenColor}).catch(()=>{})};
