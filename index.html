@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#101722;color:#fff;font-family:Inter,system-ui,Arial,sans-serif}body{height:100vh;height:100dvh}canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
 #hud{position:fixed;inset:0;padding:calc(clamp(10px,2.5vw,28px) + env(safe-area-inset-top)) calc(clamp(10px,2.5vw,28px) + env(safe-area-inset-right)) calc(clamp(10px,2.5vw,28px) + env(safe-area-inset-bottom)) calc(clamp(10px,2.5vw,28px) + env(safe-area-inset-left));pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}.top{display:flex;justify-content:space-between;align-items:flex-start}.logo{font-size:clamp(19px,3vw,30px);font-weight:1000;letter-spacing:.12em;text-shadow:0 3px 20px #000}.logo span{color:#ffca54}.pill{padding:9px 14px;border:1px solid #ffffff35;background:#101b2bd9;border-radius:12px;font-size:12px;color:#dbe6f5;backdrop-filter:blur(10px)}#exitLobby{pointer-events:auto;display:none;align-items:center;justify-content:center;gap:6px;padding:9px 13px;border:1px solid #ff9a8a88;border-radius:12px;background:linear-gradient(120deg,#9f3446e8,#632536e8);color:#fff;font-weight:900;font-size:12px;letter-spacing:.03em;cursor:pointer;box-shadow:0 4px 16px #0006;backdrop-filter:blur(8px)}#exitLobby:active{transform:scale(.96)}.bottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.help{font-size:12px;line-height:1.9;color:#e0e9f5;text-shadow:0 2px 8px #000}.help b{color:#ffcf63}#mobileControls{display:none;position:fixed;inset:0;z-index:8;pointer-events:none;touch-action:none}#moveZone,#pushZone{position:absolute;top:0;bottom:0;width:50%;pointer-events:auto;touch-action:none}#moveZone{left:0}#pushZone{right:0;display:grid;grid-template-columns:repeat(2,clamp(68px,11vw,100px));grid-template-rows:repeat(2,clamp(68px,11vw,100px));column-gap:12px;row-gap:10px;justify-content:end;align-content:end;padding:calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-right))}#guardButton{grid-column:1;grid-row:2}#mobileJump{grid-column:2;grid-row:1}#pushZone span{grid-column:2;grid-row:2}#guardButton,#mobileJump,#pushZone span{width:clamp(68px,11vw,100px);height:clamp(68px,11vw,100px)}#joyBase{display:none;position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border:2px solid #ffffff80;border-radius:50%;background:#15243b88;box-shadow:0 5px 24px #0007;pointer-events:none}#joyBase:after{content:"";position:absolute;inset:13px;border:1px solid #ffffff35;border-radius:50%}#joyStick{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border:2px solid #ffffffaa;border-radius:50%;background:linear-gradient(145deg,#ffcf63dd,#e8784ddd);box-shadow:0 3px 12px #0008}#pushZone span,#mobileJump,#guardButton{display:grid;place-items:center;width:clamp(76px,13vw,112px);height:clamp(76px,13vw,112px);flex:none;border:2px solid #ffffff90;border-radius:50%;background:#bd4655a8;color:white;font-weight:1000;font-size:clamp(12px,2vw,17px);letter-spacing:.05em;text-shadow:0 2px 5px #000;box-shadow:0 5px 24px #0007;pointer-events:auto;touch-action:none}#guardButton{border-color:#78d8ff;background:#247baacc;cursor:pointer}#guardButton.active{background:#27a7d9;border-color:#d7f5ff;box-shadow:0 0 0 5px #50caff55}#guardButton,#pushZone span{position:relative;overflow:hidden;isolation:isolate}#guardButton::after,#pushZone span::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;z-index:0;background:conic-gradient(from -90deg,rgba(5,12,24,.78) 0deg,rgba(5,12,24,.78) var(--cooldown-angle,0deg),transparent var(--cooldown-angle,0deg) 1turn)}#guardButton.cooldown::after,#pushZone span.cooldown::after{opacity:1}#guardButton.cooldown,#pushZone span.cooldown{filter:saturate(.72)}#guardButton{z-index:1}#pushZone span{z-index:1}#mobileJump{border-color:#ffffffa8;background:#d99b35c9;cursor:pointer}#pushZone:active span{background:#e65c65cc}#mobileJump:active{background:#f3bd4c}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));overflow-y:auto;background:linear-gradient(130deg,#0a101bdc,#1c2639c9)}.panel{width:min(520px,100%);max-height:100%;overflow-y:auto;padding:clamp(18px,4vh,40px);border:1px solid #ffffff32;border-radius:25px;background:linear-gradient(145deg,#26364bf2,#101722f5);box-shadow:0 25px 90px #000b;text-align:center;backdrop-filter:blur(16px)}.eyebrow{font-size:10px;letter-spacing:.3em;color:#ffca54;font-weight:900}.panel h1{font-size:clamp(42px,9vw,66px);line-height:.88;letter-spacing:-.06em;margin:18px 0}.panel h1 span{color:#ffca54}.panel p{font-size:13px;line-height:1.8;color:#b9c8da}.btn{border:0;border-radius:12px;padding:15px 22px;background:linear-gradient(100deg,#ffcf63,#ff8b54);color:#23180d;font-weight:1000;font-size:14px;cursor:pointer;margin-top:18px;width:100%}.menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.menu .btn{margin:0}.btn.secondary{background:#33465d;color:#fff;border:1px solid #ffffff35}.field{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #ffffff35;background:#111d2d;color:#fff;font-size:14px;margin-top:9px}.field option{background:#172438}.character-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}.character-card{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;min-width:0;padding:10px 4px 9px;border:1px solid #ffffff26;border-radius:13px;background:linear-gradient(160deg,#263b54,#111d2d);color:#eaf2fb;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}.character-card.active{border:2px solid #ffca54;background:linear-gradient(160deg,#59472c,#26364b);box-shadow:0 0 0 2px #ffca5426,0 5px 18px #0005}.character-avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;font-weight:1000;color:#17202c;border:2px solid #ffffff88;box-shadow:inset 0 -5px 0 #0002}.character-card strong{font-size:11px;white-space:nowrap}.character-card small{font-size:9px;color:#aebed0}.character-card.active:after{content:'✓ 선택';position:absolute;top:3px;right:4px;font-size:8px;color:#ffcf63;font-weight:900}.character-preview{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid #ffca5460;border-radius:14px;background:#101b2bd9;margin:8px 0 12px}.character-model-mini{position:relative;flex:none;width:76px;height:108px;overflow:hidden;border-radius:10px;border:1px solid #ffffff24;background:linear-gradient(180deg,#1b3048aa,#101a29dd)}.character-preview strong{display:block;color:#ffcf63;font-size:14px}.character-preview span{display:block;color:#c1cede;font-size:10px;margin-top:3px}.roster-player{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:9px;background:#ffffff0b;text-align:left}.roster-player .character-avatar{width:30px;height:30px;border-radius:9px;font-size:14px;flex:none}.roster-player .roster-names{min-width:0;flex:1}.roster-player strong{display:block;color:#fff;font-size:12px}.roster-player small{display:block;color:#aebed0;font-size:10px}.menu-section{display:none;text-align:left;margin-top:16px}.menu-section label{display:block;color:#cbd8e7;font-size:12px;margin:10px 0 4px}.menu-section .btn{margin-top:12px}.map-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 12px;max-height:190px;overflow:auto;padding:2px}.map-card{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #ffffff30;border-radius:10px;background:linear-gradient(135deg,#1b2a3d,#101a29);color:#eaf2fb;text-align:left;font-size:11px;font-weight:850;cursor:pointer}.map-card.active{border:2px solid #ffca54;background:linear-gradient(135deg,#59472c,#26364b);box-shadow:0 0 0 2px #ffca5426}.map-thumb{width:34px;height:30px;flex:none;border-radius:6px;background:repeating-linear-gradient(45deg,#526879 0 5px,#34495b 5px 10px);border:1px solid #ffffff40;position:relative;overflow:hidden}.map-thumb:before,.map-thumb:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#ffca54;left:5px;top:5px;box-shadow:15px 10px 0 #e85b4d}.map-card.active:after{content:"✓";position:absolute;right:6px;top:4px;color:#ffcf63;font-size:12px}.room-code{font-size:28px;font-weight:1000;letter-spacing:.2em;color:#ffca54;text-align:center;padding:12px}.roster{font-size:12px;line-height:1.8;color:#d5e1ef;max-height:120px;overflow:auto}.sub{font-size:11px!important;color:#a7b6c9!important;margin-top:16px}#toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#0b1423ef;border:1px solid #ffcf6380;padding:10px 16px;border-radius:30px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));overflow-y:auto;background:linear-gradient(130deg,#0a101bdc,#1c2639c9)}.panel{width:min(520px,100%);max-height:100%;overflow-y:auto;padding:clamp(18px,4vh,40px);border:1px solid #ffffff32;border-radius:25px;background:linear-gradient(145deg,#26364bf2,#101722f5);box-shadow:0 25px 90px #000b;text-align:center;backdrop-filter:blur(16px)}.eyebrow{font-size:10px;letter-spacing:.3em;color:#ffca54;font-weight:900}.panel h1{font-size:clamp(42px,9vw,66px);line-height:.88;letter-spacing:-.06em;margin:18px 0}.panel h1 span{color:#ffca54}.panel p{font-size:13px;line-height:1.8;color:#b9c8da}.btn{border:0;border-radius:12px;padding:15px 22px;background:linear-gradient(100deg,#ffcf63,#ff8b54);color:#23180d;font-weight:1000;font-size:14px;cursor:pointer;margin-top:18px;width:100%}.menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.menu .btn{margin:0}.btn.secondary{background:#33465d;color:#fff;border:1px solid #ffffff35}.field{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #ffffff35;background:#111d2d;color:#fff;font-size:14px;margin-top:9px}.field option{background:#172438}.character-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 14px}.character-card{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;min-width:0;padding:10px 4px 9px;border:1px solid #ffffff26;border-radius:13px;background:linear-gradient(160deg,#263b54,#111d2d);color:#eaf2fb;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}.character-card.active{border:2px solid #ffca54;background:linear-gradient(160deg,#59472c,#26364b);box-shadow:0 0 0 2px #ffca5426,0 5px 18px #0005}.character-avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;font-weight:1000;color:#17202c;border:2px solid #ffffff88;box-shadow:inset 0 -5px 0 #0002}.character-card strong{font-size:11px;white-space:nowrap}.character-card small{font-size:9px;color:#aebed0}.character-card.active:after{content:'✓ 선택';position:absolute;top:3px;right:4px;font-size:8px;color:#ffcf63;font-weight:900}.character-preview{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid #ffca5460;border-radius:14px;background:#101b2bd9;margin:8px 0 12px}.character-model-mini{position:relative;flex:none;width:76px;height:108px;overflow:hidden;border-radius:10px;border:1px solid #ffffff24;background:linear-gradient(180deg,#1b3048aa,#101a29dd)}.character-preview strong{display:block;color:#ffcf63;font-size:14px}.character-preview span{display:block;color:#c1cede;font-size:10px;margin-top:3px}.roster-player{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:9px;background:#ffffff0b;text-align:left}.roster-player .character-avatar{width:30px;height:30px;border-radius:9px;font-size:14px;flex:none}.roster-player .roster-names{min-width:0;flex:1}.roster-player strong{display:block;color:#fff;font-size:12px}.roster-player small{display:block;color:#aebed0;font-size:10px}.menu-section{display:none;text-align:left;margin-top:16px}.menu-section label{display:block;color:#cbd8e7;font-size:12px;margin:10px 0 4px}.menu-section .btn{margin-top:12px}.map-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px;max-height:250px;overflow:auto;padding:2px}.map-card{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:62px;padding:8px;border:1px solid #ffffff30;border-radius:11px;background:linear-gradient(135deg,#1b2a3d,#101a29);color:#eaf2fb;text-align:left;font-size:11px;font-weight:850;cursor:pointer;overflow:hidden}.map-card>span:last-child{min-width:0;display:flex;flex-direction:column;gap:4px}.map-card b{font-size:11px;line-height:1.2}.map-card-desc{display:block;color:#aebed0;font-size:9px;font-weight:550;line-height:1.25;white-space:normal}.map-card.active{border:2px solid #ffca54;box-shadow:0 0 0 2px #ffca5426,0 0 18px #ffca5430}.map-thumb{width:48px;height:44px;flex:none;border-radius:8px;background:linear-gradient(135deg,#463028,#17121b);border:1px solid #ffffff40;position:relative;overflow:hidden}.map-thumb:before{content:"";position:absolute;inset:7px 10px;border:2px solid #ffca54;border-radius:3px;transform:skew(-12deg);box-shadow:0 0 12px #ffca54aa}.map-thumb:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;right:6px;bottom:6px;background:#ff6a3d;box-shadow:0 0 10px currentColor}.map-thumb-0{background:radial-gradient(circle at 50% 100%,#ff4d1e,#38120f 55%,#100b13)}.map-thumb-1{background:repeating-linear-gradient(90deg,#313c40 0 8px,#a34a1c 9px 11px)}.map-thumb-2{background:linear-gradient(140deg,#c5faff,#3c96bf 45%,#15334b)}.map-thumb-3{background:linear-gradient(145deg,#78934a,#293f2e 55%,#151e19)}.map-thumb-4{background:linear-gradient(145deg,#367d8b,#153744 55%,#071a29)}.map-thumb-5{background:radial-gradient(circle at 55% 40%,#778cff,#18224c 48%,#060915)}.map-thumb-6{background:linear-gradient(145deg,#a16d59,#464044 55%,#17161b)}.map-thumb-7{background:linear-gradient(145deg,#4c655b,#222c2a 55%,#081116)}.map-thumb-8{background:linear-gradient(145deg,#6b36a2,#181a48 55%,#070819)}.map-thumb-9{background:linear-gradient(145deg,#bd6b4b,#58342e 55%,#160f19)}.map-card.active:after{content:"✓";position:absolute;right:6px;top:4px;color:#ffcf63;font-size:12px}.room-code{font-size:28px;font-weight:1000;letter-spacing:.2em;color:#ffca54;text-align:center;padding:12px}.roster{font-size:12px;line-height:1.8;color:#d5e1ef;max-height:120px;overflow:auto}.sub{font-size:11px!important;color:#a7b6c9!important;margin-top:16px}#toast{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#0b1423ef;border:1px solid #ffcf6380;padding:10px 16px;border-radius:30px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 @media(max-width:700px),(pointer:coarse),(max-height:600px){.help{max-width:55%;font-size:10px}.pill{font-size:10px;padding:8px}}
 @media(max-width:900px) and (orientation:landscape){#hud{padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}.logo{font-size:clamp(14px,2.6vw,22px)}.bottom{align-items:end}.help{font-size:9px;line-height:1.35}#joyBase{width:116px;height:116px;margin:-58px 0 0 -58px}#joyStick{width:50px;height:50px;margin:-25px}#pushZone{padding:calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-right))}.panel{padding:12px 22px}.panel h1{font-size:clamp(30px,7vh,48px);margin:8px 0}.panel p{font-size:11px;line-height:1.45}.btn{padding:10px 16px;margin-top:10px}.field{padding:9px 12px;margin-top:6px}.menu-section label{margin:6px 0 3px}}
 
@@ -59,7 +59,7 @@ const pbrEnvironment=pmremGenerator.fromScene(environmentScene,.04).texture;
 scene.environment=pbrEnvironment;environmentScene.dispose();pmremGenerator.dispose();
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;toast('그래픽 장치가 일시적으로 중단됐어요. 다시 시작해 주세요.')},false);
 renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.resetState();resizeGame();camera.updateProjectionMatrix();toast('그래픽 화면을 복구했어요.')},false);
-scene.add(new THREE.HemisphereLight(0xc6e4ff,0x263044,2.1));const sun=new THREE.DirectionalLight(0xffe2b4,3.4);sun.position.set(-10,19,11);sun.castShadow=true;sun.shadow.mapSize.set(mobileGraphics?1024:2048,mobileGraphics?1024:2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;scene.add(sun);
+const mapHemisphere=new THREE.HemisphereLight(0xc6e4ff,0x263044,2.1);scene.add(mapHemisphere);const sun=new THREE.DirectionalLight(0xffe2b4,3.4);sun.position.set(-10,19,11);sun.castShadow=true;sun.shadow.mapSize.set(mobileGraphics?1024:2048,mobileGraphics?1024:2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;scene.add(sun);
 const fill=new THREE.PointLight(0x65bfff,55,45);fill.position.set(9,10,-8);scene.add(fill);
 const mat=(c,r=.55,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const dark=mat(0x111824),gold=mat(0xf4bf58,.3,.55),steel=mat(0x647687,.28,.8),floorMat=mat(0x43596b,.7),edgeMat=mat(0x263747);
@@ -68,6 +68,7 @@ const arena=new THREE.Group();scene.add(arena);
 let W=32,D=24,halfW=W/2,halfD=D/2;
 let floorCutouts=[];
 const floorMeshes=[];
+let activeMapTheme={top:0x647786,side:0x243342,rough:.62,metal:.18};
 function slab(x,z,w,d){
  const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2;
  const xs=[x0,x1],zs=[z0,z1];
@@ -84,14 +85,250 @@ function slab(x,z,w,d){
   if(cut)continue;
   const fw=r-l,fd=b-t,fx=cx,fz=cz;
   const m=new THREE.Mesh(new THREE.BoxGeometry(fw,.65,fd),floorMat);m.position.set(fx,-.33,fz);m.receiveShadow=true;m.castShadow=true;arena.add(m);floorMeshes.push(m);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.02,fw-.025),.07,Math.max(.02,fd-.025)),mat(0x8295a0));top.position.set(fx,.035,fz);top.receiveShadow=true;arena.add(top);floorMeshes.push(top);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.02,fw-.025),.07,Math.max(.02,fd-.025)),mat(activeMapTheme.top,activeMapTheme.rough,activeMapTheme.metal));top.position.set(fx,.035,fz);top.receiveShadow=true;arena.add(top);floorMeshes.push(top);
  }
 }
 // Floor is deliberately split into sections, leaving real holes in the platform.
 function rebuildFloor(){for(const m of floorMeshes){arena.remove(m);m.geometry.dispose();if(m.material!==floorMat)m.material.dispose()}floorMeshes.length=0;slab(0,0,W,D)}
 function hole(x,z,w,d,showRim=true){const group=new THREE.Group();if(showRim){const rim=new THREE.Mesh(new THREE.BoxGeometry(w+.34,.18,d+.34),gold);rim.position.y=.06;group.add(rim)}const voidBox=new THREE.Mesh(new THREE.BoxGeometry(w-.06,.08,d-.06),mat(0x020407,1));voidBox.position.y=-.28;group.add(voidBox);const visibleVoid=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,d-.08),new THREE.MeshBasicMaterial({color:0x020307,side:THREE.DoubleSide}));visibleVoid.rotation.x=-Math.PI/2;visibleVoid.position.y=.085;group.add(visibleVoid);const glow=new THREE.PointLight(0xff5738,2,3);glow.position.set(0,-.1,0);group.add(glow);group.position.set(x,0,z);arena.add(group);mapObjects.push(group);return{x,z,w,d}}
 let holes=[];let mapObjects=[];let mapObstacles=[];const MAPS=[{holes:[[-8,-5,2.8,2.4],[8,5,2.8,2.4],[0,0,3.8,3.8]],grinders:[[-5,0],[5,0]],blocks:[[-10,0,'wall'],[10,0,'wall'],[0,-8,'crate'],[0,8,'crate'],[-5,6,'pillar'],[5,-6,'pillar']]},{holes:[[-9,5,3,2.5],[9,-5,3,2.5],[0,0,4,3]],grinders:[[-7,-3],[7,3],[0,8]],blocks:[[-4,5,'pillar'],[4,-5,'pillar'],[-11,0,'crate'],[11,0,'crate'],[0,-8,'wall']]},{holes:[[-7,-6,3,2],[7,6,3,2],[0,0,3,3]],grinders:[[-8,2],[8,-2]],blocks:[[-10,-5,'crate'],[10,5,'crate'],[-4,7,'wall'],[4,-7,'wall'],[-4,-2,'pillar'],[4,2,'pillar']]},{holes:[[-10,0,2.5,3],[10,0,2.5,3],[0,6,3,2]],grinders:[[-5,-5],[5,5]],blocks:[[-7,5,'pillar'],[7,-5,'pillar'],[-3,0,'rock'],[3,0,'rock'],[0,-7,'wall']]},{holes:[[-8,-5,3,2],[8,5,3,2],[0,0,3,3]],grinders:[[-6,4],[6,-4],[0,8]],blocks:[[-10,0,'container'],[-5,0,'container'],[5,0,'container'],[10,0,'container'],[0,-8,'crate']]},{holes:[[-9,5,2.5,2.5],[9,-5,2.5,2.5],[0,0,4,4]],grinders:[[-8,-4],[8,4]],blocks:[[-5,0,'pillar'],[5,0,'pillar'],[0,-8,'wall'],[0,8,'wall'],[-10,7,'crate'],[10,-7,'crate']]},{holes:[[-8,-6,3,2],[8,6,3,2],[0,0,3.5,3.5]],grinders:[[-6,2],[6,-2],[0,8]],blocks:[[-10,2,'container'],[10,-2,'container'],[-4,6,'crate'],[4,-6,'crate'],[-4,-3,'wall'],[4,3,'wall']]},{holes:[[-9,0,2.5,3],[9,0,2.5,3],[0,-6,3,2]],grinders:[[-5,5],[5,-5]],blocks:[[-6,-5,'crate'],[6,5,'crate'],[-3,2,'pillar'],[3,-2,'pillar'],[0,8,'wall']]},{holes:[[-7,-5,2.5,2.5],[7,5,2.5,2.5],[0,0,4,3]],grinders:[[-8,3],[8,-3],[0,8]],blocks:[[-10,-6,'pillar'],[10,6,'pillar'],[-5,0,'wall'],[5,0,'wall'],[0,-8,'crate']]},{holes:[[-10,-5,3,2],[10,5,3,2],[0,0,4,2.5]],grinders:[[-7,4],[7,-4]],blocks:[[-5,-6,'rock'],[5,6,'rock'],[-4,3,'wall'],[4,-3,'wall'],[-10,0,'pillar'],[10,0,'pillar']]}];
-const MAP_NAMES=['도시 폐허','용암 공장','얼음 창고','정글 유적','항구 컨테이너','우주 정거장','건설 현장','해적선 갑판','네온 아레나','협곡 다리'];let selectedMapIndex=0;function renderMapPicker(id){const el=$(id);if(!el)return;el.innerHTML=MAP_NAMES.map((name,i)=>'<button type="button" class="map-card'+(selectedMapIndex===i?' active':'')+'" data-map-index="'+i+'"><span class="map-thumb"></span><span>'+String(i+1).padStart(2,'0')+'. '+name+'</span></button>').join('');el.querySelectorAll('[data-map-index]').forEach(btn=>btn.onclick=()=>{selectedMapIndex=Number(btn.dataset.mapIndex);['singleMapPicker','waitingMapPicker','resultMapPicker'].forEach(renderMapPicker)})}
+const MAP_NAMES=['지옥의 심판대','용암 제련소','빙하의 무덤','고대 타락 신전','심해의 난파항','붕괴한 궤도기지','종말의 잿빛 도시','저주받은 유령선','네온 심연','천공의 단절교'];let selectedMapIndex=0;function renderMapPicker(id){const el=$(id);if(!el)return;el.innerHTML=MAP_NAMES.map((name,i)=>'<button type="button" class="map-card'+(selectedMapIndex===i?' active':'')+'" data-map-index="'+i+'"><span class="map-thumb map-thumb-'+i+'"></span><span><b>'+String(i+1).padStart(2,'0')+'. '+name+'</b><small class="map-card-desc">'+MAP_DESCRIPTIONS[i]+'</small></span></button>').join('');el.querySelectorAll('[data-map-index]').forEach(btn=>btn.onclick=()=>{selectedMapIndex=Number(btn.dataset.mapIndex);['singleMapPicker','waitingMapPicker','resultMapPicker'].forEach(renderMapPicker)})}
+const MAP_THEMES=[
+ {name:'지옥의 심판대',sky:0x16080d,fog:0x38100f,top:0x51403b,side:0x231615,rough:.82,metal:.18,sun:0xff7b42,sunPower:2.2,glow:0xff3c18,fillPower:72,near:25,far:72,style:'hell'},
+ {name:'용암 제련소',sky:0x17100d,fog:0x49200d,top:0x353b3d,side:0x171d20,rough:.48,metal:.72,sun:0xffa34c,sunPower:2.7,glow:0xff5b18,fillPower:86,near:22,far:68,style:'forge'},
+ {name:'빙하의 무덤',sky:0x061824,fog:0x17384d,top:0x7394a3,side:0x233d4c,rough:.25,metal:.38,sun:0xc6eeff,sunPower:2.8,glow:0x47d8ff,fillPower:75,near:27,far:78,style:'ice'},
+ {name:'고대 타락 신전',sky:0x102019,fog:0x1c3725,top:0x6c7658,side:0x273728,rough:.9,metal:.12,sun:0xc4d28a,sunPower:2.4,glow:0x92c94b,fillPower:62,near:24,far:76,style:'jungle'},
+ {name:'심해의 난파항',sky:0x061a25,fog:0x0a3543,top:0x365d68,side:0x142c35,rough:.42,metal:.52,sun:0x80c8d9,sunPower:2.1,glow:0x36d6d0,fillPower:68,near:24,far:74,style:'harbor'},
+ {name:'붕괴한 궤도기지',sky:0x050816,fog:0x111a3b,top:0x444c66,side:0x151b2b,rough:.3,metal:.82,sun:0x9aafff,sunPower:2.6,glow:0x6e82ff,fillPower:82,near:28,far:90,style:'space'},
+ {name:'종말의 잿빛 도시',sky:0x171216,fog:0x36232a,top:0x5b5551,side:0x211f21,rough:.91,metal:.12,sun:0xc88d72,sunPower:2.15,glow:0xff6a42,fillPower:65,near:22,far:70,style:'ruins'},
+ {name:'저주받은 유령선',sky:0x07151d,fog:0x17343b,top:0x5a4535,side:0x251b18,rough:.72,metal:.32,sun:0x9bb8ae,sunPower:1.9,glow:0x45e6bd,fillPower:70,near:22,far:72,style:'pirate'},
+ {name:'네온 심연',sky:0x09051d,fog:0x1c1045,top:0x22243d,side:0x101225,rough:.26,metal:.76,sun:0x8b65ff,sunPower:2.4,glow:0xff32c7,fillPower:96,near:25,far:82,style:'neon'},
+ {name:'천공의 단절교',sky:0x190d18,fog:0x47242a,top:0x65534b,side:0x251c20,rough:.86,metal:.2,sun:0xffb36c,sunPower:2.65,glow:0xff6537,fillPower:72,near:22,far:80,style:'canyon'}
+];
+const MAP_DESCRIPTIONS=[
+ '불타는 심판의 문과 붉은 용암 협곡 위에 떠 있는 지옥의 전장',
+ '거대한 용광로와 압력관, 회전식 제련 장치가 가득한 산업 지대',
+ '푸른 빙벽과 거대 수정, 얼어붙은 고대 구조물이 둘러싼 얼음 구덩이',
+ '거대 석상과 무너진 피라미드, 덩굴과 폭포가 잠식한 밀림 신전',
+ '침몰선과 녹슨 크레인, 부서진 부두가 심해에 잠긴 항구',
+ '행성 궤도에 고립된 우주 정거장과 거대한 회전 링',
+ '무너진 고층 빌딩과 잔해, 붉은 먼지 폭풍이 휘몰아치는 폐허',
+ '검은 돛과 저주받은 등대, 심연 위에 표류하는 해적선',
+ '거대한 홀로그램 탑과 레이저 프레임, 빛나는 사이버 경기장',
+ '끊어진 현수교와 수직 절벽, 불타는 협곡 사이에 걸린 전장'
+];
+let mapAnimators=[];
+function mapMat(color,rough=.55,metal=.15,emissive=0,emissiveIntensity=.35){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity})}
+function mapAdd(root,geometry,material,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
+ const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);return mesh
+}
+function mapBox(root,x,y,z,w,h,d,color,rough=.55,metal=.2,rx=0,ry=0,rz=0,emissive=0){
+ return mapAdd(root,new THREE.BoxGeometry(w,h,d),mapMat(color,rough,metal,emissive),x,y,z,rx,ry,rz)
+}
+function mapBeam(root,a,b,radius,color,material=null){
+ const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),delta=bv.clone().sub(av);
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,delta.length(),10),material||mapMat(color,.5,.6));
+ mesh.position.copy(av.clone().add(bv).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);return mesh
+}
+function mapLight(root,x,y,z,color,intensity=24,distance=15){const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);root.add(light);return light}
+function mapArch(root,x,z,height,width,color,trim){
+ for(const side of [-1,1]){
+  mapBox(root,x+side*width*.43,height*.48,z,.72,height*.96,.82,color,.72,.32);
+  mapBox(root,x+side*width*.43,height*.86,z,.98,.24,1.05,trim,.35,.72);
+  mapBox(root,x+side*width*.43,height*.15,z,.95,.3,1.05,trim,.35,.72);
+ }
+ mapBox(root,x,height*.95,z,width,.52,1.08,color,.55,.5);
+ mapBox(root,x,height*1.14,z,width*.62,.17,1.18,trim,.35,.78,0,0,0,trim);
+}
+function mapColumn(root,x,z,height,color,trim,style='broken'){
+ const radius=style==='heavy'?.92:.55;
+ mapAdd(root,new THREE.CylinderGeometry(radius*.72,radius,height,10,1),mapMat(color,.78,.25),x,height/2,z);
+ mapAdd(root,new THREE.CylinderGeometry(radius*1.2,radius*1.2,.22,10),mapMat(trim,.38,.72),x,.15,z);
+ mapAdd(root,new THREE.CylinderGeometry(radius*1.12,radius*1.12,.2,10),mapMat(trim,.38,.72),x,height-.1,z);
+ if(style==='broken'){mapAdd(root,new THREE.ConeGeometry(radius*.92,.6,7),mapMat(color,.86,.15),x,height+.28,z,.13,.27,.1)}
+}
+function mapCrystal(root,x,y,z,height,color){
+ const group=new THREE.Group();group.position.set(x,y,z);root.add(group);
+ mapAdd(group,new THREE.ConeGeometry(.48,height,6),mapMat(color,.16,.38,color,.85),0,height*.5,0,.09,0,.14);
+ mapAdd(group,new THREE.ConeGeometry(.22,height*.65,5),mapMat(0xc9f7ff,.12,.42,color,.55),.31,height*.32,.1,-.06,0,-.18);
+ mapAdd(group,new THREE.OctahedronGeometry(.18,1),mapMat(0xffffff,.1,.3,color,.9),0,height+.1,0);
+}
+function mapTorch(root,x,y,z,color){
+ mapAdd(root,new THREE.CylinderGeometry(.08,.13,.65,8),mapMat(0x312521,.8,.3),x,y-.32,z);
+ const flame=mapAdd(root,new THREE.ConeGeometry(.17,.58,7),mapMat(color,.25,.05,color,1.8),x,y+.22,z);
+ const glow=mapLight(root,x,y+.3,z,color,18,9);
+ mapAnimators.push((dt,t)=>{flame.scale.y=.88+Math.sin(t*.012+x)*.16;glow.intensity=16+Math.sin(t*.013+x*3)*5});
+}
+function mapChain(root,a,b,r=.065,color=0x5d6066){
+ const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),delta=bv.clone().sub(av),len=delta.length(),count=Math.max(2,Math.floor(len/.34));
+ const links=new THREE.Group();links.position.copy(av);links.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());root.add(links);
+ const material=mapMat(color,.38,.82);
+ for(let i=0;i<count;i++){const y=(i+.5)*len/count;const link=mapAdd(links,new THREE.TorusGeometry(r,r*.32,6,12),material,0,y,0,Math.PI/2,0,(i%2)*Math.PI/2)}
+ return links
+}
+function mapFloatingRock(root,x,y,z,scale,color){
+ const rock=mapAdd(root,new THREE.DodecahedronGeometry(1,2),mapMat(color,.95,.04),x,y,z,.1,Math.random()*Math.PI,Math.random()*.4,scale,scale*.72,scale);
+ mapAnimators.push((dt,t)=>{rock.rotation.y+=dt*.12});
+}
+function mapRubble(root,x,z,scale,color){
+ for(let i=0;i<4;i++){const a=i*Math.PI*.5+Math.random()*.2,r=.35+Math.random()*.5;mapAdd(root,new THREE.DodecahedronGeometry(r,0),mapMat(color,.94,.05),x+Math.cos(a)*scale*.45,.13+Math.random()*.18,z+Math.sin(a)*scale*.45,Math.random(),Math.random(),Math.random(),scale,scale*.55,scale*.8)}
+}
+function mapSetBackground(index,theme){
+ scene.background.setHex(theme.sky);scene.fog.color.setHex(theme.fog);scene.fog.near=theme.near;scene.fog.far=theme.far;
+ activeMapTheme=theme;floorMat.color.setHex(theme.side);floorMat.roughness=theme.rough;floorMat.metalness=theme.metal;
+ mapHemisphere.color.setHex(theme.sun);mapHemisphere.groundColor.setHex(theme.side);mapHemisphere.intensity=index===0?1.9:2.25;
+ sun.color.setHex(theme.sun);sun.intensity=theme.sunPower;fill.color.setHex(theme.glow);fill.intensity=theme.fillPower;
+}
+function buildMapEnvironment(index,theme){
+ mapAnimators=[];
+ const root=new THREE.Group();root.name='map-environment-'+index;arena.add(root);mapObjects.push(root);
+ const edgeMat=mapMat(theme.metal>.5?0x202a35:theme.side,.62,theme.metal);
+ const trimMat=mapMat(theme.glow,.28,.7,theme.glow,.8);
+ // Recessed luminous perimeter strips and beveled corner plates: the arena remains open and fall-through.
+ for(const [x,z,w,d] of [[0,-11.82,31.6,.12],[0,11.82,31.6,.12],[-15.82,0,.12,23.6],[15.82,0,.12,23.6]]){
+  mapBox(root,x,-.012,z,w,.045,d,theme.glow,.3,.65,0,0,0,theme.glow);
+ }
+ for(const x of [-15.55,15.55])for(const z of [-11.55,11.55]){
+  mapAdd(root,new THREE.OctahedronGeometry(.38,1),trimMat,x,.12,z,0,0,0,1.1,.45,1.1);
+ }
+ const addSpire=(x,z,h,color,trim=theme.glow)=>{
+  mapColumn(root,x,z,h,color,trim,'broken');
+  mapAdd(root,new THREE.ConeGeometry(.62,h*.25,7),mapMat(trim,.25,.55,trim,.7),x,h+.5,z);
+ };
+ if(theme.style==='hell'){
+  // A colossal infernal gate, jagged basalt towers and floating ember rocks.
+  mapArch(root,0,-17,9.2,15,0x30201f,0xff542e);
+  for(const side of [-1,1]){
+   mapColumn(root,side*12,-15,10,0x261716,0xff5c36,'heavy');
+   mapAdd(root,new THREE.ConeGeometry(1.35,3.4,8),mapMat(0x1a0e12,.82,.1),side*12,11.5,-15,0,0,side*.25);
+   mapChain(root,[side*10,7,-14],[side*4,3,-15],.085,0x55403b);
+   addSpire(side*17,-8,7,0x261615,0x9f2e22);
+  }
+  mapAdd(root,new THREE.SphereGeometry(5,32,24),mapMat(0x8e1e12,.35,.12,0xff2500,.65),0,15,-28);
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;mapFloatingRock(root,Math.cos(a)*20,1.2+(i%5)*1.3,Math.sin(a)*16-2,.55+(i%4)*.22,0x3b2625)}
+  for(const x of [-13,-7,7,13]){mapTorch(root,x,2,-10,0xff3b16);mapAdd(root,new THREE.TorusGeometry(.48,.11,8,24),mapMat(0x4a2923,.7,.3),x,.7,0,Math.PI/2)}
+  for(let i=0;i<9;i++){const x=-14+i*3.5;mapBox(root,x,.12,11.3,1.7,.16,.28,0x571f1c,.9,.05);mapAdd(root,new THREE.ConeGeometry(.24,.85,5),mapMat(0x1b1114,.88,.08),x,.52,11.3,0,0,i%2?.18:-.18)}
+  mapLight(root,0,7,-15,0xff3b18,110,36);mapLight(root,-13,3,7,0xff6a20,45,20);mapLight(root,13,3,7,0xff6a20,45,20);
+ }else if(theme.style==='forge'){
+  // Industrial foundry: furnace mouth, exhaust stacks, pressure pipes and overhead gantry.
+  mapArch(root,0,-16,7.6,12,0x34383a,0xff6b22);
+  mapBox(root,0,3,-15,5.8,4.1,1.3,0x110d0b,.4,.7,0xff4c12);
+  mapAdd(root,new THREE.TorusGeometry(2.45,.2,12,48),mapMat(0xff7a21,.18,.65,0xff5500,1.4),0,3,-14.15,Math.PI/2);
+  for(const x of [-13,-9,9,13]){mapAdd(root,new THREE.CylinderGeometry(.8,1.05,10,14),edgeMat,x,4,-15,0,0,0);mapAdd(root,new THREE.CylinderGeometry(1.05,1.05,.42,14),trimMat,x,8.7,-15);mapBox(root,x,9.25,-15,2.4,.28,2.4,0x232c30,.4,.8)}
+  for(const z of [-8,0,8]){mapBeam(root,[-15,8,z],[15,8,z],.13,0x84939a,edgeMat);for(const x of [-12,-4,4,12])mapChain(root,[x,8,z],[x,4,z],.045,0x626e73)}
+  for(const x of [-12,-6,6,12]){mapAdd(root,new THREE.TorusGeometry(.8,.12,10,32),trimMat,x,1.6,-12,Math.PI/2);mapTorch(root,x,2,-10,0xff5b16)}
+  mapLight(root,0,3,-14,0xff5b12,130,34);mapLight(root,-12,5,-5,0xff8b31,40,16);mapLight(root,12,5,5,0xff8b31,40,16);
+ }else if(theme.style==='ice'){
+  // Ice tomb with huge translucent crystal clusters and an aurora dome.
+  mapArch(root,0,-17,8,13,0x294957,0x84eaff);
+  for(const side of [-1,1]){
+   for(let i=0;i<5;i++){const x=side*(8+i*2);mapCrystal(root,x,0,-12+(i%2)*3,5+(i%3)*1.8,i%2?0x52cfff:0x9befff);mapCrystal(root,x*.85,0,10-i*2,3+(i%2)*2,0x4eb4d5)}
+   mapColumn(root,side*15,-5,8,0x31586a,0x8ee9ff,'heavy');
+  }
+  mapAdd(root,new THREE.TorusGeometry(11,.16,10,80),mapMat(0x65dfff,.2,.6,0x35cfff,.85),0,11,-4,0,0,.18);
+  mapAdd(root,new THREE.SphereGeometry(2.1,24,18),mapMat(0xcaf7ff,.1,.24,0x76eaff,.65),0,13,-20);
+  for(let i=0;i<16;i++)mapFloatingRock(root,(i-8)*2.2,3+(i%4)*1.2,-18-(i%3)*2,.45+(i%3)*.18,0x7395a4);
+  mapLight(root,0,8,-12,0x54dfff,105,32);mapLight(root,-12,3,4,0x4aaeff,45,20);mapLight(root,12,3,-4,0x9aefff,45,20);
+ }else if(theme.style==='jungle'){
+  // Forgotten stone sanctuary framed by colossal masks, overgrown trees and falling vines.
+  mapArch(root,0,-17,7.4,14,0x586447,0xb1c56c);
+  for(const side of [-1,1]){
+   mapAdd(root,new THREE.CylinderGeometry(1.4,2,12,9),mapMat(0x40543c,.95,.04),side*15,5,-12,0,0,side*.08);
+   for(let i=0;i<6;i++){const x=side*(7+i*1.6);mapColumn(root,x,-13+(i%2)*2,4.5+(i%3),0x64734d,0x9ba66a,'broken');mapChain(root,[x,5,-13],[x+side*.8,1,-9],.08,0x48633d)}
+   for(let j=0;j<9;j++){const y=2+j*.62;mapAdd(root,new THREE.IcosahedronGeometry(.65,1),mapMat(j%2?0x365f37:0x567d42,.95,.03),side*(12+(j%3)*.6),y,-12+(j%4)*2,0,j,0,1.35,.75,1.1)}
+  }
+  for(const x of [-11,-5,5,11]){mapColumn(root,x,10,5,0x59664a,0x9aa06a);for(let j=0;j<4;j++)mapAdd(root,new THREE.TorusGeometry(.17,.045,6,16),mapMat(0x44633a,.95,.02),x+Math.sin(j)*.24,2+j*.65,10+j*.2,.4,0,j*.2)}
+  mapBox(root,0,.35,-14,8,.7,3,0x697354,.9,.04);mapBox(root,0,.85,-14,6,.34,2.3,0x7c8962,.9,.05);mapBox(root,0,1.2,-14,4.6,.36,1.8,0x8c9069,.9,.05);
+  mapLight(root,0,6,-12,0x9bcf63,75,30);
+ }else if(theme.style==='harbor'){
+  // Sunken freight terminal with cargo gantries, a wrecked mast and abyssal teal lamps.
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++){const x=side*(10+i*2.3);mapBox(root,x,1.6,-15,2.2,3.2,1.65,[0x9d4838,0x2d7884,0x9b743d][i],.5,.55);mapBox(root,x,1.6,-14.1,1.9,.09,.035,0xd9b87c,.45,.7);mapBox(root,x,1.6,-15.9,1.9,.09,.035,0xd9b87c,.45,.7)}
+   mapBeam(root,[side*14,0,-14],[side*14,11,-14],.25,0x8c9995);
+   mapBeam(root,[side*14,11,-14],[side*4,11,-14],.22,0x8c9995);
+   mapChain(root,[side*4,11,-14],[side*4,4,-14],.055,0x66817f);
+   mapBox(root,side*14,5,-14,1.2,12,1.2,0x344e55,.55,.75);
+   mapBox(root,side*8,2.8,14,2.6,5.6,1.7,0x375a65,.4,.62);
+  }
+  mapAdd(root,new THREE.CylinderGeometry(.18,.3,11,12),mapMat(0x8b9b98,.45,.65),0,5,-13,0,0,.1);
+  mapBeam(root,[0,9,-13],[-5,5,-12],.12,0x9aaba7);mapBeam(root,[0,9,-13],[5,5,-12],.12,0x9aaba7);
+  mapBox(root,0,.1,-18,34,.25,3,0x0c3442,.18,.8,0,0,0,0x05758b);
+  for(const x of [-13,-6,6,13]){mapAdd(root,new THREE.TorusGeometry(.42,.075,8,24),trimMat,x,.9,8,Math.PI/2);mapLight(root,x,2,8,0x44e6db,20,8)}
+  mapLight(root,0,5,-10,0x28d8df,90,32);
+ }else if(theme.style==='space'){
+  // Broken orbital ring, satellite arms, glowing reactor and a planet in the void.
+  mapAdd(root,new THREE.TorusGeometry(13,.32,14,100,Math.PI*1.74),mapMat(0x4d587d,.23,.88),0,10,-4,0,0,.12);
+  mapAdd(root,new THREE.TorusGeometry(13,.075,8,100,Math.PI*1.74),trimMat,0,10,-4,0,0,.12);
+  for(const a of [0,Math.PI*.5,Math.PI,Math.PI*1.5]){const x=Math.cos(a)*13,z=-4+Math.sin(a)*13;mapBox(root,x,7,z,2.2,3.4,1.1,0x38445e,.28,.88,0,a);mapBox(root,x,9,z,2.45,.16,1.25,0x8993bd,.2,.88,0,a);mapLight(root,x,8,z,0x657eff,26,12)}
+  mapAdd(root,new THREE.SphereGeometry(6,40,32),mapMat(0x34498c,.78,.08,0x101d61,.35),0,17,-34);
+  mapAdd(root,new THREE.TorusGeometry(8,.22,8,80),mapMat(0x9aa6d1,.32,.76),0,17,-34,1.1,0,.3);
+  mapAdd(root,new THREE.CylinderGeometry(1.5,1.5,.7,24),mapMat(0x7c88a9,.22,.86),0,1.3,-14);
+  mapAdd(root,new THREE.TorusGeometry(2.2,.09,10,48),trimMat,0,1.5,-14,Math.PI/2);
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;mapBeam(root,[Math.cos(a)*2.2,1.4,-14+Math.sin(a)*2.2],[Math.cos(a)*4,0,-14+Math.sin(a)*4],.035,0x9fa9cf)}
+  for(let i=0;i<30;i++)mapAdd(root,new THREE.SphereGeometry(.045,6,6),mapMat(0xffffff,.2,.1,0x94caff,.8),(Math.random()-.5)*48,5+Math.random()*22,-24-Math.random()*18);
+  mapLight(root,0,6,-14,0x657eff,100,34);
+ }else if(theme.style==='ruins'){
+  // A shattered city skyline, broken high-rise facades and piles of concrete.
+  for(const side of [-1,1]){
+   for(let i=0;i<4;i++){const x=side*(8+i*3);const h=7+(i%3)*3.5;mapBox(root,x,h*.5,-16,3.6,h,2.2,0x4c4748,.94,.08,0,0,(i%2?.07:-.08));mapBox(root,x,h*.72,-14.82,2.5,.18,.08,0xff6d4e,.4,.45,0,0,0,0x5d291f);for(let y=1;y<h-1;y+=2)for(const offset of [-.7,.7])mapBox(root,x+offset,y,-14.78,.12,.9,.06,0x171b20,.85,.1);mapRubble(root,x,11,1.8,0x625b55)}
+   mapColumn(root,side*17,-4,10,0x4f4846,0x937366,'broken');
+  }
+  mapArch(root,0,-18,7.5,11,0x4a4241,0xc18a63);
+  for(let i=0;i<10;i++){const x=-15+i*3.3;mapBeam(root,[x,8,-15],[x+(i%2?1:-1),2,2],.035,0x5b4846)}
+  mapAdd(root,new THREE.SphereGeometry(4.2,24,18),mapMat(0x8e3d37,.6,.05,0xa22e25,.3),-9,15,-32);
+  mapLight(root,-8,8,-12,0xff794b,80,32);
+ }else if(theme.style==='pirate'){
+  // A tall black-sailed ghost ship: masts, torn sails, rigging, cannons and cursed lanterns.
+  mapBox(root,0,-.7,-16,26,2.2,5.2,0x30211b,.68,.35,0,0,.025);
+  for(const side of [-1,1]){mapBeam(root,[side*11,0,-16],[side*10,2,-19],.32,0x78543b);mapBeam(root,[side*10,2,-19],[side*8,0,-20],.28,0x78543b)}
+  for(const x of [-7,0,7]){
+   mapBeam(root,[x,0,-16],[x,13,-16],.22,0x7f5c40);
+   mapBeam(root,[x-3,8,-16],[x+3,8,-16],.13,0x92704e);
+   const sail=mapAdd(root,new THREE.PlaneGeometry(4.7,5.2),mapMat(0x171f20,.92,.02),x,7.2,-16.2,0,0,0,1,1,1);
+   mapBox(root,x,7.2,-16.34,4.5,.07,.05,0x876b49,.8,.2);
+   mapChain(root,[x-2.5,8,-16],[x-2.5,1,-13],.045,0x604f42);mapChain(root,[x+2.5,8,-16],[x+2.5,1,-13],.045,0x604f42);
+   mapAdd(root,new THREE.SphereGeometry(.34,12,10),mapMat(0x15191c,.8,.1,0x52ffd2,.6),x,12.1,-16);
+  }
+  for(const x of [-12,-8,8,12]){mapBox(root,x,.7,-14,1.05,1.1,1.8,0x3e2b21,.7,.2);mapAdd(root,new THREE.CylinderGeometry(.2,.28,1.25,12),mapMat(0x282e2b,.6,.72),x,.8,-13.8,Math.PI/2);mapTorch(root,x,2.3,-11,0x42ffd0)}
+  mapAdd(root,new THREE.TorusGeometry(1.2,.12,12,36),mapMat(0x49ffcf,.2,.6,0x32ffb8,1),0,1,-8,Math.PI/2);
+  mapLight(root,0,6,-15,0x3affd0,110,35);
+ }else if(theme.style==='neon'){
+  // A synthwave arena with a floating reactor crown, segmented neon rails and cyber towers.
+  mapArch(root,0,-17,9,15,0x211d3d,0xff39cb);
+  for(const side of [-1,1])for(let i=0;i<4;i++){
+   const x=side*(9+i*2.2),h=4.5+i%3*2.1;
+   mapBox(root,x,h/2,-13,1.5,h,1.5,0x202945,.24,.82);
+   for(let y=1;y<h;y+=1.1){mapBox(root,x,y,-12.19,1.2,.055,.035,i%2?0x3fffe3:0xff37c9,.2,.65,0,0,0,i%2?0x14a99c:0xa10a76)}
+   mapAdd(root,new THREE.TorusGeometry(.74,.055,7,32),mapMat(0x35ffe0,.18,.68,0x13d9bb,1),x,h+.4,-13,Math.PI/2);
+  }
+  mapAdd(root,new THREE.TorusGeometry(8,.18,12,80),mapMat(0xff38c9,.18,.7,0xd800a0,1.2),0,12,-10,Math.PI/2,.12);
+  mapAdd(root,new THREE.TorusGeometry(6.2,.12,10,72),mapMat(0x35ffe0,.18,.7,0x0be5c8,1.2),0,10,-10,Math.PI/2,-.14);
+  mapAdd(root,new THREE.OctahedronGeometry(1.5,1),mapMat(0x9b4dff,.14,.58,0x8e16ff,1.5),0,10,-10,0,0,0,1.2,1.2,1.2);
+  for(let i=0;i<24;i++){const x=-15+i*1.3;mapBox(root,x,.08,0,.035,.025,21,i%2?0xff35bc:0x2fffe0,.2,.5,0,0,0,i%2?0x8a1172:0x128e90)}
+  mapLight(root,0,8,-12,0xf52aca,130,36);mapLight(root,-12,4,8,0x2bffdd,50,20);mapLight(root,12,4,-4,0x9b58ff,50,20);
+ }else if(theme.style==='canyon'){
+  // A shattered suspension bridge between immense red canyon walls.
+  for(const side of [-1,1]){
+   mapAdd(root,new THREE.CylinderGeometry(3.2,4.5,23,8,1),mapMat(0x633b32,.98,.02),side*20,7,-6,0,0,side*.1);
+   for(let i=0;i<6;i++){const x=side*(9+i*2.2);mapColumn(root,x,-13+(i%2)*2,5+(i%3)*2,0x75473c,0xc08a65,'broken');mapRubble(root,x,10,1.8,0x805043)}
+   mapBeam(root,[side*15,12,-17],[side*15,12,14],.17,0xb28a64);
+   for(let z=-15;z<=13;z+=4)mapChain(root,[side*15,12,z],[side*13,1,z],.045,0x98775d);
+  }
+  mapArch(root,0,-17,8,13,0x59403b,0xe4a45f);
+  for(let z=-10;z<=10;z+=4)mapBeam(root,[-15,1,z],[15,1,z],.12,0x8c7562);
+  mapAdd(root,new THREE.SphereGeometry(3.7,24,18),mapMat(0xc95c37,.55,.04,0x742612,.3),0,14,-30);
+  mapLight(root,0,8,-14,0xff7144,95,35);
+ }
+ // Shared set dressing: broken stone teeth, edge pylons and animated hazard warning lamps.
+ const rockColors={hell:0x382421,forge:0x30383a,ice:0x7395a4,jungle:0x536247,harbor:0x34535b,space:0x3a4562,ruins:0x5d5350,pirate:0x49372a,neon:0x26233f,canyon:0x694239};
+ for(const side of [-1,1]){
+  for(let i=0;i<7;i++){const z=-10+i*3.2;const h=1.2+(i%3)*.55;mapAdd(root,new THREE.ConeGeometry(.55,h,6),mapMat(rockColors[theme.style]||0x45515b,.86,.1),side*(15.8+(i%2)*.2),h/2,z,0,0,side*.12)}
+  for(let i=0;i<3;i++){const x=side*(5+i*4.5);mapTorch(root,x,1.8,side*10.8,theme.glow)}
+ }
+ // Large raised emblem behind the arena makes each map silhouette recognizable from a distance.
+ const emblem=mapAdd(root,new THREE.TorusGeometry(2.8,.12,12,56),trimMat,0,7,-19,Math.PI/2,0,0);
+ mapAnimators.push((dt,t)=>{emblem.rotation.z+=dt*.12});
+}
 const holeSpots=[[-2.8,5.7,2.1,2.0],[2.8,-5.7,2.1,2.0],[-8,2.7,2.0,2.0],[8,-2.7,2.0,2.0],[-8,-2.7,2.0,2.0],[8,2.7,2.0,2.0],[0,6.5,2.0,1.8],[0,-6.5,2.0,1.8],[-3.2,2.8,2.0,1.8],[3.2,-2.8,2.0,1.8]];
 let holeTimer=8,holeWarning=null,holeWarningTime=0,holeSpotIndex=0;
 function beginHoleWarning(){let spot=null;for(let n=0;n<holeSpots.length;n++){const p=holeSpots[(holeSpotIndex+n)%holeSpots.length];const [x,z,w,d]=p;const overlaps=holes.some(h=>Math.abs(x-h.x)<(w+h.w)/2+.45&&Math.abs(z-h.z)<(d+h.d)/2+.45);const nearGrinder=grinders.some(g=>Math.hypot(x-g.x,z-g.z)<g.r+1.7);if(!overlaps&&!nearGrinder&&Math.abs(x)+w/2<halfW-.2&&Math.abs(z)+d/2<halfD-.2){spot=p;holeSpotIndex=(holeSpotIndex+n+1)%holeSpots.length;break}}if(!spot)return;const [x,z,w,d]=spot;const g=new THREE.Group();g.position.set(x,.09,z);arena.add(g);const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:0xff1717,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));panel.rotation.x=-Math.PI/2;g.add(panel);const edgeMat=new THREE.MeshBasicMaterial({color:0xff2929});for(const [px,pz,bw,bd] of [[0,-d/2,w,.09],[0,d/2,w,.09],[-w/2,0,.09,d],[w/2,0,.09,d]]){const edge=new THREE.Mesh(new THREE.BoxGeometry(bw,.035,bd),edgeMat);g.add(edge)}holeWarning={g,panel,x,z,w,d};holeWarningTime=2;}
@@ -99,7 +336,7 @@ function beginHoleWarning(){let spot=null;for(let n=0;n<holeSpots.length;n++){co
 // Rotating grinders: spinning toothed wheels with a red danger light.
 const grinders=[];
 function makeGrinder(x,z,axis='y'){const g=new THREE.Group();g.position.set(x,.72,z);scene.add(g);const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.25,32),steel);wheel.rotation.x=Math.PI/2;wheel.castShadow=true;g.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.32,20),gold);hub.rotation.x=Math.PI/2;g.add(hub);for(let i=0;i<12;i++){const tooth=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,.38),mat(0xdce5ed,.24,.8));const a=i/12*Math.PI*2;tooth.position.set(Math.cos(a)*.78,Math.sin(a)*.78,0);tooth.rotation.z=a;g.add(tooth)}const ring=new THREE.Mesh(new THREE.TorusGeometry(.96,.055,8,40),mat(0xff5b4e,.3,.25));ring.position.z=.18;g.add(ring);const light=new THREE.PointLight(0xff3428,3,3);light.position.set(0,.5,0);g.add(light);grinders.push({g,x,z,r:1.05})}
-function createMap(index){const data=MAPS[index%MAPS.length];W=32;D=24;halfW=W/2;halfD=D/2;for(const o of mapObjects){arena.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>m.dispose())}})}mapObjects=[];for(const gr of grinders)scene.remove(gr.g);grinders.length=0;mapObstacles=[];holes.length=0;floorCutouts=data.holes.map(h=>[...h]);rebuildFloor();for(const [x,z,w,d] of data.holes)holes.push(hole(x,z,w,d));for(const [x,z] of data.grinders)makeGrinder(x,z);for(const [x,z,type] of data.blocks){const g=new THREE.Group();let mesh;if(type==='wall'||type==='container'){mesh=new THREE.Mesh(new THREE.BoxGeometry(type==='wall'?3.6:2.7,type==='wall'?1.4:2.4,type==='wall'?.65:1.5),mat(type==='wall'?0x526477:type==='container'?0x167f91:0x9b7048,.3,.75));mesh.position.y=type==='wall'?.72:1.2}else if(type==='pillar'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,2.5,8),mat(0x788b9d,.35,.7));mesh.position.y=1.25}else if(type==='rock'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(1.35,0),mat(0x65716d,.9,.1));mesh.position.y=.9;mesh.scale.set(1.25,.8,1)}else{mesh=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.8),mat(0xa87542,.4,.7));mesh.position.y=.75}mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);g.position.set(x,0,z);arena.add(g);mapObjects.push(g);mapObstacles.push({x,z,r:type==='wall'?1.9:type==='container'?1.55:type==='pillar'?.95:type==='rock'?1.35:1.05,height:type==='wall'?1.4:type==='container'?2.4:type==='pillar'?2.5:type==='rock'?2.16:1.5})}}createMap(0);
+function createMap(index){const data=MAPS[index%MAPS.length];const theme=MAP_THEMES[index%MAP_THEMES.length];mapSetBackground(index,theme);W=32;D=24;halfW=W/2;halfD=D/2;for(const o of mapObjects){arena.remove(o);o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>m.dispose())}})}mapObjects=[];for(const gr of grinders)scene.remove(gr.g);grinders.length=0;mapObstacles=[];holes.length=0;floorCutouts=data.holes.map(h=>[...h]);rebuildFloor();for(const [x,z,w,d] of data.holes)holes.push(hole(x,z,w,d));for(const [x,z] of data.grinders)makeGrinder(x,z);for(const [x,z,type] of data.blocks){const g=new THREE.Group();let mesh;if(type==='wall'||type==='container'){mesh=new THREE.Mesh(new THREE.BoxGeometry(type==='wall'?3.6:2.7,type==='wall'?1.4:2.4,type==='wall'?.65:1.5),mat(type==='wall'?0x526477:type==='container'?0x167f91:0x9b7048,.3,.75));mesh.position.y=type==='wall'?.72:1.2}else if(type==='pillar'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,2.5,8),mat(0x788b9d,.35,.7));mesh.position.y=1.25}else if(type==='rock'){mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(1.35,0),mat(0x65716d,.9,.1));mesh.position.y=.9;mesh.scale.set(1.25,.8,1)}else{mesh=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.5,1.8),mat(0xa87542,.4,.7));mesh.position.y=.75}mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);g.position.set(x,0,z);arena.add(g);mapObjects.push(g);mapObstacles.push({x,z,r:type==='wall'?1.9:type==='container'?1.55:type==='pillar'?.95:type==='rock'?1.35:1.05,height:type==='wall'?1.4:type==='container'?2.4:type==='pillar'?2.5:type==='rock'?2.16:1.5})}buildMapEnvironment(index,theme)}createMap(0);
 // Arena dressing and lights.
 for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=14.5;const orb=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),mat(i%2?0x64c9e9:0xffc76b));orb.position.set(Math.cos(a)*r,1.1,Math.sin(a)*r);scene.add(orb)}
 for(const x of [-12,12]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,9,10),dark);pole.position.set(x,4,-10);scene.add(pole);const l=new THREE.PointLight(0xb9dcff,85,25);l.position.set(x,9,-8);scene.add(l)}
@@ -704,7 +941,7 @@ function animateBody(f,dt,moving){
  f.torsoPivot.rotation.x=THREE.MathUtils.lerp(f.torsoPivot.rotation.x,(f.baseTorsoX||0)+f.vz*.045,.18);
  f.torsoPivot.rotation.z+=Math.sin(f.phase*2)*.012*blend;f.headPivot.rotation.y=Math.sin(f.phase*.7)*.07;f.g.rotation.y=Math.atan2(f.faceX,f.faceZ);f.pushAnim=Math.max(0,f.pushAnim-dt)
 }
-function updateGameFrame(dt){if(!playing)return;holeTimer-=dt;if(holeWarning){holeWarningTime-=dt;const blink=Math.sin(performance.now()*.018)>0;holeWarning.panel.material.opacity=blink?.78:.12;holeWarning.g.visible=true;if(holeWarningTime<=0){const h=holeWarning;arena.remove(h.g);h.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});holeWarning=null;floorCutouts.push([h.x,h.z,h.w,h.d]);rebuildFloor();holes.push(hole(h.x,h.z,h.w,h.d));const opening=new THREE.Mesh(new THREE.PlaneGeometry(h.w-.08,h.d-.08),new THREE.MeshBasicMaterial({color:0x010204,side:THREE.DoubleSide,depthWrite:false}));opening.rotation.x=-Math.PI/2;opening.position.set(h.x,.145,h.z);arena.add(opening);const rim=new THREE.Mesh(new THREE.BoxGeometry(h.w+.34,.16,h.d+.34),new THREE.MeshBasicMaterial({color:0xff3b32}));rim.position.set(h.x,.075,h.z);arena.add(rim);holeTimer=8;toast('바닥이 무너졌어요! 구멍을 조심하세요!')}}else if(holeTimer<=0){beginHoleWarning();holeTimer=0}for(const gr of grinders)gr.g.rotation.y+=dt*8;
+function updateGameFrame(dt){if(!playing)return;holeTimer-=dt;if(holeWarning){holeWarningTime-=dt;const blink=Math.sin(performance.now()*.018)>0;holeWarning.panel.material.opacity=blink?.78:.12;holeWarning.g.visible=true;if(holeWarningTime<=0){const h=holeWarning;arena.remove(h.g);h.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});holeWarning=null;floorCutouts.push([h.x,h.z,h.w,h.d]);rebuildFloor();holes.push(hole(h.x,h.z,h.w,h.d));const opening=new THREE.Mesh(new THREE.PlaneGeometry(h.w-.08,h.d-.08),new THREE.MeshBasicMaterial({color:0x010204,side:THREE.DoubleSide,depthWrite:false}));opening.rotation.x=-Math.PI/2;opening.position.set(h.x,.145,h.z);arena.add(opening);const rim=new THREE.Mesh(new THREE.BoxGeometry(h.w+.34,.16,h.d+.34),new THREE.MeshBasicMaterial({color:0xff3b32}));rim.position.set(h.x,.075,h.z);arena.add(rim);holeTimer=8;toast('바닥이 무너졌어요! 구멍을 조심하세요!')}}else if(holeTimer<=0){beginHoleWarning();holeTimer=0}for(const gr of grinders)gr.g.rotation.y+=dt*8;for(const animateMap of mapAnimators)animateMap(dt,performance.now());
 for(const f of fighters){if(!f.alive)continue;if(f.spawnGrace>0)f.spawnGrace=Math.max(0,f.spawnGrace-dt);f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);let mx=0,mz=0;if(f.remote){if((f.predictedKnockback||0)>0){f.predictedKnockback=Math.max(0,f.predictedKnockback-dt);f.vx*=Math.pow(.82,dt*60);f.vz*=Math.pow(.82,dt*60);f.vy-=19*dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.g.position.y=Math.max(0,f.g.position.y+f.vy*dt);if(f.g.position.y===0)f.vy=0;f.g.position.x=f.x;f.g.position.z=f.z}else{f.x=THREE.MathUtils.lerp(f.x,f.targetX??f.x,Math.min(1,dt*24));f.z=THREE.MathUtils.lerp(f.z,f.targetZ??f.z,Math.min(1,dt*24));f.g.position.x=f.x;f.g.position.z=f.z;f.g.position.y=THREE.MathUtils.lerp(f.g.position.y,f.targetY??0,Math.min(1,dt*12));if(f.targetFaceX!==undefined)f.faceX=THREE.MathUtils.lerp(f.faceX,f.targetFaceX,Math.min(1,dt*12));if(f.targetFaceZ!==undefined)f.faceZ=THREE.MathUtils.lerp(f.faceZ,f.targetFaceZ,Math.min(1,dt*12))}f.shadow.position.set(f.x,.035,f.z);const remoteHeight=Math.max(0,f.g.position.y);f.shadow.scale.setScalar(Math.max(.35,1-remoteHeight*.22));f.shadow.material.opacity=Math.max(.08,.34-remoteHeight*.07);animateBody(f,dt,(f.predictedKnockback||0)>0||Math.hypot((f.targetX??f.x)-f.x,(f.targetZ??f.z)-f.z)>.025);continue}else if(f.player){mx=(keys.d?1:0)-(keys.a?1:0)+mobileMoveX;mz=(keys.s?1:0)-(keys.w?1:0)+mobileMoveY;const l=Math.hypot(mx,mz);if(l){mx/=l;mz/=l}}else{const t=fighters.filter(other=>other!==f&&other.alive).sort((a,b)=>Math.hypot(a.x-f.x,a.z-f.z)-Math.hypot(b.x-f.x,b.z-f.z))[0];if(t){const dx=t.x-f.x,dz=t.z-f.z,d=Math.hypot(dx,dz)||1;if(d>AI_SHOVE_REACH){const dir=aiSafeDirection(f,t.x,t.z);mx=dir.x;mz=dir.z}else{f.faceX=dx/d;f.faceZ=dz/d;if(f.cool<=0&&Math.random()<dt*(.45+f.aiLevel*.45)){performPush(t,f.faceX,f.faceZ,f)}}}}
 if(f.stun<=0){const moveAccel=(f.player?25:(11+((f.aiLevel??1)*4)))*(f.moveMultiplier||1);f.vx+=mx*moveAccel*dt;f.vz+=mz*moveAccel*dt}const drag=Math.pow(.82,dt*60);f.vx*=drag;f.vz*=drag;const max=f.stun>0&&f.knockbackMax?f.knockbackMax:(f.player?7.1:(4.2+((f.aiLevel??1)*.55)))*(f.moveMultiplier||1),v=Math.hypot(f.vx,f.vz);if(v>max){f.vx=f.vx/v*max;f.vz=f.vz/v*max}f.x+=f.vx*dt;f.z+=f.vz*dt;for(const ob of mapObstacles){const dx=f.x-ob.x,dz=f.z-ob.z,dist=Math.hypot(dx,dz),min=ob.r+.48;const predictedHeight=Math.max(f.g.position.y, f.g.position.y+f.vy*dt-.5*19*dt*dt);if(predictedHeight>=(ob.height||1.5)+.08)continue;if(dist<min&&dist>.001){f.x=ob.x+dx/dist*min;f.z=ob.z+dz/dist*min;f.vx*=.35;f.vz*=.35}}if(Math.hypot(mx,mz)>.1){f.faceX=mx;f.faceZ=mz}else if(Math.hypot(f.vx,f.vz)>.3){f.faceX=f.vx;f.faceZ=f.vz}
 f.vy-=19*dt;f.g.position.y+=f.vy*dt;const overHole=inHole(f.x,f.z)||Math.abs(f.x)>halfW||Math.abs(f.z)>halfD;if(f.g.position.y<=0&&!overHole){f.g.position.y=0;f.vy=0;f.grounded=true}else f.grounded=false;f.g.position.x=f.x;f.g.position.z=f.z;f.shadow.position.set(f.x,.035,f.z);const jumpHeight=Math.max(0,f.g.position.y);f.shadow.scale.setScalar(Math.max(.35,1-jumpHeight*.22));f.shadow.material.opacity=Math.max(.08,.34-jumpHeight*.07);
