@@ -224,6 +224,57 @@ function makeFighter(name,color,x,z,playerFlag=false){
    if(foot)ball(foot,pale,0,-.45,.19,.15,.07,.13);
   }
  }
+ // Character-specific signature gear: layered accessories make every fighter readable at a glance.
+ const ring=(parent,c,px,py,pz,r,tube,rx=0)=>{const m=part(parent,new THREE.TorusGeometry(r,tube,10,28),mat(c,.55),px,py,pz);m.rotation.x=rx;return m};
+ const badgeShape=(parent,c,px,py,pz,r)=>part(parent,new THREE.DodecahedronGeometry(r,0),mat(c,.42),px,py,pz);
+ if(name==='밸런스'){
+  // Adventurer hoodie: scarf, utility backpack, belt and oversized sneakers.
+  ball(torso,0x303b58,0,-.13,-.27,.28,.34,.16);box(torso,0xf5d16b,0,-.4,.04,.52,.09,.44);
+  ball(torso,0x67d4d0,0,.2,.03,.47,.09,.12);ring(headPivot,0x67d4d0,0,-.04,.02,.43,.035,.2);
+  for(const l of limbs){ball(l.legPivot,0xf5d16b,0,-.44,.18,.17,.075,.2);ring(l.armPivot,0xf5d16b,0,-.43,.01,.12,.035)}
+ }else if(name==='골리앗'){
+  // Heavy armored giant with plated shoulders, gauntlets, chest crest and thick belt.
+  for(const side of [-1,1]){badgeShape(torso,0x52657d,side*.48,.27,0,.24);ball(torso,0x9aa8b8,side*.48,.28,.02,.19,.17,.2);ball(torso,0x35445b,side*.53,-.28,.03,.19,.2,.19)}
+  box(torso,0xe0b84f,0,-.43,.245,.7,.12,.07);badgeShape(torso,0xe8c76a,0,-.16,.26,.14);
+  for(const l of limbs){ball(l.armPivot,0x65758b,0,-.48,.02,.19,.17,.18);ring(l.armPivot,0xe0b84f,0,-.4,.02,.14,.04)}
+  ball(headPivot,0x3c4657,0,.53,-.02,.42,.11,.34);box(headPivot,0xe0b84f,0,.48,.29,.35,.055,.04);
+ }else if(name==='번개'){
+  // Athletic lightning hound: bright racing harness, lightning marks, spiked collar and tail tip.
+  ball(torso,0x2478d4,0,.05,.08,.24,.28,.63);box(torso,0xffdf38,0,.12,.2,.09,.32,.045);
+  for(const side of [-1,1]){const bolt=badgeShape(torso,0xffdf38,side*.25,.12,.1,.16);bolt.rotation.z=.5;ring(torso,0x26364b,side*.2,-.13,.1,.12,.035,Math.PI/2)}
+  ring(torso,0xffdf38,0,.13,.65,.22,.055,Math.PI/2);
+  ball(headPivot,0xffdf38,0,-.17,.34,.11,.08,.08);
+  ball(torso,0x2478d4,0,.32,-.91,.13,.12,.15);
+ }else if(name==='레슬러'){
+  // Pro wrestler: championship belt, shoulder muscles, elbow pads and headband.
+  box(torso,0xf0c64c,0,-.42,.245,.78,.13,.08);badgeShape(torso,0xffe58b,0,-.42,.3,.16);
+  for(const side of [-1,1]){ball(torso,0xd65a77,side*.4,.22,0,.22,.19,.23);ring(headPivot,0xffd65a,side*.0,.48,.02,.4,.045); }
+  for(const l of limbs){ball(l.armPivot,0x302a3b,0,-.36,.02,.15,.09,.15);ring(l.armPivot,0xffd65a,0,-.45,.02,.13,.035)}
+ }else if(name==='파워맨'){
+  // Super-strong hero: emblem, flowing cape, armored gloves and utility belt.
+  const cape=part(g,new THREE.ConeGeometry(.48,.95,5),mat(0x263d91,.45),0,1.03,-.48);cape.rotation.x=-.18;
+  badgeShape(torso,0xffd64d,0,.05,.245,.2);box(torso,0xf7f0d7,0,-.43,.23,.68,.1,.07);
+  for(const l of limbs){ball(l.armPivot,0x63aa69,0,-.23,.02,.17,.2,.17);ball(l.armPivot,0xf1c64d,0,-.51,.04,.18,.14,.18)}
+ }else if(name==='바위'){
+  // Walking boulder: layered stone plates, crystal spikes, fissure lines and massive boots.
+  for(let i=0;i<7;i++){const ang=i/7*Math.PI*2;const shard=part(torso,new THREE.DodecahedronGeometry(.18+(.04*(i%2)),0),mat(i%2?0x827b70:0xb4aa98,.9),Math.cos(ang)*.36,-.05,Math.sin(ang)*.23,.9,1.2,.8);shard.rotation.z=ang*.35}
+  for(const side of [-1,1]){const spike=part(torso,new THREE.ConeGeometry(.12,.36,5),mat(0x77766f),side*.34,.39,-.02);spike.rotation.z=side*-.55}
+  box(torso,0x514d47,0,-.45,.24,.72,.15,.1);
+  for(const l of limbs){ball(l.legPivot,0x77766f,0,-.43,.12,.19,.13,.2);ball(l.armPivot,0x9b9488,0,-.45,.02,.2,.18,.2)}
+ }else if(name==='꼬마'){
+  // Baby explorer: bonnet, bib, pacifier, toy rattle and tiny booties.
+  ball(headPivot,0xf3a9bd,0,.48,-.06,.43,.18,.36);ball(headPivot,0xf3a9bd,0,.35,.28,.16,.12,.1);
+  ring(headPivot,0xffe8a6,0,.02,.02,.18,.035);
+  ball(headPivot,0x7dc7dc,0,-.08,.4,.075,.075,.055);
+  box(torso,0xfff4c7,0,.02,.23,.38,.3,.08);badgeShape(torso,0xf3a9bd,0,.02,.29,.09);
+  ball(torso,0xf0c5a4,.38,.05,.2,.1,.1,.1);ring(torso,0xffd65a,.4,.05,.2,.12,.025);
+  for(const l of limbs){ball(l.legPivot,0x82c8dc,0,-.18,.13,.13,.07,.16)}
+ }else if(name==='점프맨'){
+  // Spring-loaded jumper: tall boots, knee guards, rocket pack and aerodynamic visor.
+  const pack=box(g,0x48546c,0,1.05,-.52,.48,.62,.28);box(g,0xe9a83b,0,1.18,-.69,.28,.25,.05);
+  for(const side of [-1,1]){const fin=part(g,new THREE.ConeGeometry(.12,.38,5),mat(0xff733e),side*.22,.65,-.62);fin.rotation.z=side*-.5;ball(headPivot,0x171719,side*.34,.32,.02,.11,.12,.18)}
+  for(const l of limbs){ball(l.legPivot,0x384a76,0,-.36,.12,.19,.14,.22);box(l.legPivot,0xffa33b,0,-.48,.18,.2,.08,.12)}
+ }
  const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57*characterScale,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
  g.scale.setScalar(characterScale);
