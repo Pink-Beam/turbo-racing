@@ -119,37 +119,37 @@ function makeFighter(name,color,x,z,playerFlag=false){
   }
  };
  // Every human character gets its own silhouette, clothing blocks and face layout.
- if(name==='짱구'){
+ if(name==='점프맨'){
   characterScale=1.02;face(.39,.37,.34);eyes(.145,.2,.335,.045);brows(.15,.3,.35);smile();
   // distinctive three-point black fringe and round side hair
   hairCap(0x171719,1.04);ball(headPivot,0x171719,-.23,.34,.25,.16,.17,.13);ball(headPivot,0x171719,0,.43,.29,.12,.12,.1);ball(headPivot,0x171719,.23,.34,.25,.16,.17,.13);
   ball(headPivot,0xef8b82,-.24,.03,.326,.075,.045,.025);ball(headPivot,0xef8b82,.24,.03,.326,.075,.045,.025);
   box(torso,0xf4d52f,0,.02,0,.67,.55,.39);box(torso,0xe84b43,0,-.34,0,.68,.22,.4);box(torso,0x55a84f,0,-.56,0,.63,.2,.38);
   addHumanLimbs(0xe84b43,0x55a84f,0x493c32,.2);
- }else if(name==='철수'){
+ }else if(name==='unused_cheolsu'){
   face(.36,.38,.32);eyes(.135,.2,.315,.04);brows(.14,.3,.32);smile();
   hairCap(0x243b67,.98);ball(headPivot,0x243b67,0,.47,.06,.32,.15,.3);ball(headPivot,0x243b67,-.27,.35,.12,.13,.19,.2);ball(headPivot,0x243b67,.27,.35,.12,.13,.19,.2);
   for(const s of [-1,1]){const ring=part(headPivot,new THREE.TorusGeometry(.105,.018,8,20),mat(0x253d70),s*.135,.2,.354);ring.scale.set(1,1,1)}
   box(torso,0xeff4f7,0,.13,0,.64,.2,.37);box(torso,0x438bc6,0,-.13,0,.66,.43,.4);box(torso,0x263d70,0,-.43,0,.66,.2,.4);
   addHumanLimbs(0x438bc6,0x263d70,0x263d70,.2);
- }else if(name==='유리'){
+ }else if(name==='unused_yuri'){
   face(.37,.37,.33);eyes(.14,.2,.325,.043);brows(.14,.3,.33);smile();
   hairCap(0x4a2926,1.02);ball(headPivot,0x4a2926,-.3,.22,.02,.15,.29,.29);ball(headPivot,0x4a2926,.3,.22,.02,.15,.29,.29);
   ball(headPivot,0xf56c9e,-.27,.58,.02,.19,.12,.13);ball(headPivot,0xf56c9e,-.43,.57,.02,.15,.1,.11);ball(headPivot,0xf56c9e,-.27,.58,.14,.1,.09,.06);
   box(torso,0xffdbe7,0,.12,0,.65,.2,.38);box(torso,0xe85c91,0,-.18,0,.7,.48,.42);box(torso,0xe85c91,0,-.48,0,.66,.16,.4);
   addHumanLimbs(0xe85c91,0xe85c91,0x9d435f,.2);
- }else if(name==='훈이'){
+ }else if(name==='파워맨'){
   face(.38,.39,.34);eyes(.14,.2,.33,.044);brows(.14,.3,.34);smile();
   hairCap(0x69452c,.95);ball(headPivot,0x69452c,-.26,.33,.13,.14,.18,.2);ball(headPivot,0x69452c,.26,.33,.13,.14,.18,.2);
   box(torso,0xf3f0e5,0,.12,0,.65,.18,.38);box(torso,0x63aa69,0,-.17,0,.69,.45,.42);box(torso,0x63aa69,0,-.47,0,.65,.16,.4);
   addHumanLimbs(0x63aa69,0x536b49,0x354332,.2);
- }else if(name==='맹구'){
+ }else if(name==='바위'){
   face(.4,.4,.35);eyes(.14,.2,.34,.043);brows(.14,.3,.34);smile();
   ball(headPivot,0x3b342e,0,.49,-.02,.12,.12,.12);
   ball(headPivot,0xf0c5a4,0,-.01,.39,.105,.16,.075);
   box(torso,0xf0e6c9,0,.12,0,.65,.2,.38);box(torso,0xa49a82,0,-.17,0,.69,.45,.42);box(torso,0x8b806a,0,-.47,0,.65,.16,.4);
   addHumanLimbs(0xa49a82,0x8b806a,0x554e43,.2);
- }else if(name==='짱아'){
+ }else if(name==='꼬마'){
   characterScale=.74;torsoPivot.position.y=.7;torsoPivot.rotation.x=.58;headPivot.position.set(0,.62,.13);
   face(.36,.34,.34);eyes(.12,.17,.33,.042);brows(.12,.26,.33);
   ball(headPivot,0x4b2b22,0,.45,-.02,.2,.12,.17);ball(headPivot,0x4b2b22,-.24,.3,0,.12,.16,.16);ball(headPivot,0x4b2b22,.24,.3,0,.12,.16,.16);
@@ -161,24 +161,24 @@ function makeFighter(name,color,x,z,playerFlag=false){
    const legPivot=new THREE.Group();legPivot.position.set(s*.22,-.32,-.12);g.add(legPivot);capsule(legPivot,0xf2c2cd,0,-.08,-.05,.095,.2,.9);ball(legPivot,0xf0c5a4,0,-.17,.03,.11,.07,.13);
    limbs.push({armPivot,legPivot,side:s});
   }
- }else if(name==='봉미선'){
+ }else if(name==='레슬러'){
   characterScale=1.23;face(.4,.4,.35);eyes(.14,.2,.34,.044);brows(.14,.3,.34);smile();
   hairCap(0x613528,1.08);ball(headPivot,0x613528,-.34,.18,-.03,.17,.31,.27);ball(headPivot,0x613528,.34,.18,-.03,.17,.31,.27);ball(headPivot,0x613528,.22,.52,-.1,.17,.16,.19);
   box(torso,0xf7e5df,0,.12,0,.73,.2,.42);box(torso,0xd65a77,0,-.2,0,.78,.5,.46);box(torso,0x713c65,0,-.49,0,.72,.18,.43);
   addHumanLimbs(0xd65a77,0x713c65,0x42314b,.23);
- }else if(name==='신형만'){
+ }else if(name==='골리앗'){
   characterScale=1.27;face(.39,.41,.34);eyes(.14,.21,.33,.043);brows(.14,.31,.33);smile();
   hairCap(0x2d2926,.95);ball(headPivot,0x2d2926,-.29,.34,.02,.13,.2,.22);ball(headPivot,0x2d2926,.29,.34,.02,.13,.2,.22);
   box(torso,0xffffff,0,.12,0,.75,.2,.43);box(torso,0x4c79ac,0,-.2,0,.79,.5,.47);box(torso,0x334e79,0,-.49,0,.74,.18,.43);
   box(torso,0xc94443,0,-.12,.235,.09,.43,.035);
   addHumanLimbs(0x4c79ac,0x334e79,0x292b32,.23);
- }else if(name==='원장님'){
+ }else if(name==='unused_principal'){
   characterScale=1.2;face(.41,.41,.35);eyes(.14,.21,.34,.04);brows(.14,.31,.34);smile();
   ball(headPivot,0xe5e1d8,0,.42,-.03,.4,.17,.34);ball(headPivot,0xe5e1d8,-.32,.2,-.02,.13,.25,.2);ball(headPivot,0xe5e1d8,.32,.2,-.02,.13,.25,.2);
   for(const s of [-1,1])part(headPivot,new THREE.TorusGeometry(.11,.018,8,20),mat(0x4a4350),s*.14,.2,.36);
   box(torso,0xffffff,0,.12,0,.73,.2,.42);box(torso,0x554b7b,0,-.2,0,.79,.5,.46);box(torso,0x3c355d,0,-.49,0,.75,.18,.43);
   addHumanLimbs(0x554b7b,0x3c355d,0x292532,.23);
- }else if(name==='흰둥이'){
+ }else if(name==='번개'){
   characterScale=.82;torsoPivot.position.y=.68;torsoPivot.rotation.x=Math.PI/2;
   // Dog torso is horizontal, with four short legs, muzzle, floppy ears and curled tail.
   ball(torso,0xf4f1e8,0,0,-.05,.38,.42,.82);
@@ -230,9 +230,9 @@ function makeFighter(name,color,x,z,playerFlag=false){
  return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,spawnGrace:0,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0,character:name};
 }
 const fighters=[];let player,playing=false,matchFinished=false;
-const characterNames=['파이터','철수','짱구','유리','훈이','맹구','짱아','봉미선'];
-const CHARACTER_STATS={파이터:{move:1,push:1,cool:1,jump:1,mass:1},철수:{move:.5,push:2,cool:2,jump:.85,mass:1.35},짱구:{move:2,push:.5,cool:.5,jump:1.4,mass:.72},유리:{move:1.2,push:1.25,cool:.8,jump:1.15,mass:.9},훈이:{move:.8,push:1.5,cool:1.4,jump:.9,mass:1.2},맹구:{move:.65,push:1.8,cool:1.7,jump:.75,mass:1.5},짱아:{move:1.65,push:.65,cool:.65,jump:1.3,mass:.68},봉미선:{move:.9,push:1.35,cool:1.1,jump:1,mass:1.25}};
-const CHARACTER_DESC={파이터:'균형 잡힌 기본형',철수:'강한 한 방, 느린 움직임',짱구:'빠른 이동과 연속 공격',유리:'속도와 공격력의 균형형',훈이:'묵직한 공격과 내구력',맹구:'매우 무겁고 강력한 탱커',짱아:'작고 빠른 점프 특화형',봉미선:'강한 공격력의 밸런스형'};
+const characterNames=['밸런스','골리앗','번개','레슬러','파워맨','바위','꼬마','점프맨'];
+const CHARACTER_STATS={밸런스:{move:1,push:1,cool:1,jump:1,mass:1},골리앗:{move:.5,push:2,cool:2,jump:.8,mass:1.6},번개:{move:2,push:.5,cool:.5,jump:1.5,mass:.65},레슬러:{move:.85,push:1.55,cool:1.25,jump:.9,mass:1.25},파워맨:{move:.9,push:1.75,cool:1.6,jump:.85,mass:1.4},바위:{move:.65,push:1.9,cool:1.8,jump:.7,mass:1.7},꼬마:{move:1.7,push:.6,cool:.6,jump:1.35,mass:.7},점프맨:{move:1.35,push:.85,cool:.7,jump:1.9,mass:.8}};
+const CHARACTER_DESC={밸런스:'속도와 힘이 고르게 분배된 기본형',골리앗:'거대한 체격과 압도적인 한 방을 가진 파워형',번개:'네 발로 질주하는 초고속 민첩형',레슬러:'넓은 체격과 강한 밀치기에 특화된 거구형',파워맨:'단단한 체격과 강한 공격력을 가진 근력형',바위:'최고 수준의 무게와 밀치기 저항을 가진 탱커형',꼬마:'작고 낮은 자세로 빠르게 움직이는 민첩형',점프맨:'높은 점프와 공중 기동에 특화된 타입'};
 const colorNames=['선셋 오렌지','스카이 블루','체리 핑크','라임 그린','스톤 그레이','크림 옐로','로즈 레드','로열 블루','퍼플','화이트'];
 const charColors=[0xe7a94b,0x4f91d0,0xe87d9a,0x79b86b,0x9a8a74,0xf2c7a2,0xc95e73,0x5476a8,0x7453a2,0xf0eee2];
 let chosenCharacter='파이터',chosenColor=charColors[0],mode='single',difficulty=1,roomCode='',playerId=crypto.randomUUID(),roomListener=null,roomStatusListener=null,roomStartPoll=null,roomStartLastStatus=null,roomStartPollErrorShown=false,roomData=null,lastNet=0,netPlayers={},roomMatchId=null,finishHandled=false,nickname='',lastImpulseId=null;
@@ -243,7 +243,7 @@ function fillChars(id){$(id).innerHTML=charColors.map((c,i)=>'<option value="'+c
 ['character','multiCharacter','waitingCharacter'].forEach(fillChars);
 function renderCharacterPicker(selectId,gridId,previewId){
  const select=$(selectId),grid=$(gridId),preview=$(previewId);if(!select||!grid||!preview)return;
- const st=CHARACTER_STATS[chosenCharacter]||CHARACTER_STATS.파이터;
+ const st=CHARACTER_STATS[chosenCharacter]||CHARACTER_STATS.밸런스;
  grid.innerHTML=characterNames.map((name,i)=>'<button type="button" class="character-card'+(chosenCharacter===name?' active':'')+'" data-char="'+name+'"><span class="character-avatar" style="background:linear-gradient(145deg,#ffffff,#'+charColors[i%charColors.length].toString(16).padStart(6,'0')+')">'+(i+1)+'</span><strong>'+name+'</strong><small>'+['BALANCED','POWER','SPEED','TECH','HEAVY','TANK','AGILE','POWER'][i]+'</small></button>').join('');
  preview.innerHTML='<span class="character-avatar">'+(characterNames.indexOf(chosenCharacter)+1)+'</span><div style="flex:1;min-width:0"><strong>'+chosenCharacter+' · '+CHARACTER_DESC[chosenCharacter]+'</strong><span>이동 '+st.move+'배 · 밀치기 '+st.push+'배 · 쿨타임 '+st.cool+'배 · 점프 '+st.jump+'배 · 무게 '+st.mass+'배</span></div>';
  grid.querySelectorAll('[data-char]').forEach(btn=>btn.onclick=()=>{chosenCharacter=btn.dataset.char;renderCharacterPicker('character','singleCharacterGrid','singleCharacterPreview');renderCharacterPicker('character','singleCharacterGrid','singleCharacterPreview');
@@ -314,7 +314,7 @@ function renderPlayerPreviews(time){
 }
 function setFighterName(f,label){f.displayName=label||'플레이어';if(f.nameTag){f.g.remove(f.nameTag);f.nameTag.material.map?.dispose();f.nameTag.material.dispose()}const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(8,15,27,.82)';ctx.beginPath();ctx.roundRect(8,8,496,112,30);ctx.fill();ctx.strokeStyle='rgba(255,202,84,.95)';ctx.lineWidth=6;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.displayName.slice(0,12),256,66);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.position.set(0,2.55,0);sprite.scale.set(2.1,.52,1);f.g.add(sprite);f.nameTag=sprite}
 function startMatch(count,level,online=false,ps={},mapIndex=null){matchFinished=false;createMap(Number.isInteger(mapIndex)?mapIndex:Math.floor(Math.random()*MAPS.length));for(const gr of grinders){if(gr.g.parent!==scene)scene.add(gr.g);gr.g.visible=true;gr.g.position.set(gr.x,.72,gr.z);gr.g.scale.setScalar(1);gr.g.traverse(o=>{o.visible=true;if(o.isMesh){o.frustumCulled=false;o.renderOrder=8;if(o.material){o.material.visible=true;o.material.needsUpdate=true}}})}holeTimer=8;holeWarningTime=0;if(holeWarning){arena.remove(holeWarning.g);holeWarning.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});holeWarning=null}renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setScissor(0,0,renderer.domElement.width,renderer.domElement.height);renderer.setViewport(0,0,renderer.domElement.width,renderer.domElement.height);renderer.autoClear=true;renderer.resetState();resizeGame();camera.position.set(0,19,27);camera.lookAt(0,0,0);camera.updateProjectionMatrix();for(const f of fighters){scene.remove(f.g);if(f.shadow)scene.remove(f.shadow)}fighters.length=0;for(const p of particles){scene.remove(p.m);p.m.geometry?.dispose();if(p.m.material?.dispose)p.m.material.dispose()}particles.length=0;mobileMoveX=mobileMoveY=0;keys.w=keys.a=keys.s=keys.d=false;const orderedIds=online?Object.keys(ps).sort():[];const roster=online?orderedIds.map(id=>[id,ps[id]]):[[playerId,{character:chosenCharacter,x:-6,z:0}]];const selfIndex=online?Math.max(0,orderedIds.indexOf(playerId)):0;const selfSpawn=online?assignedSpawn(Number.isInteger(Number(ps[playerId]?.spawnSlot))?Number(ps[playerId].spawnSlot):selfIndex):safeSpawn(0);player=makeFighter(chosenCharacter,chosenColor,selfSpawn.x,selfSpawn.z,true);player.netId=playerId;player.spawnGrace=6;applyCharacter(player,chosenCharacter);setFighterName(player,nickname);player.g.visible=true;player.g.position.set(selfSpawn.x,0,selfSpawn.z);player.shadow.visible=true;ensureFighterVisible(player);fighters.push(player);if(online){for(const [id,p] of roster){if(id===playerId)continue;const remoteSlot=Number.isInteger(Number(p.spawnSlot))?Number(p.spawnSlot):Math.max(0,orderedIds.indexOf(id));const spawn=assignedSpawn(remoteSlot);const f=makeFighter(p.character||'파이터',Number(p.color)||0x8bb4d0,spawn.x,spawn.z,false);f.netId=id;f.remote=true;f.spawnGrace=6;f.targetX=spawn.x;f.targetZ=spawn.z;f.targetY=0;f.targetFaceX=0;f.targetFaceZ=1;applyCharacter(f,p.character);setFighterName(f,p.nickname||p.character||'플레이어');f.g.visible=true;f.g.position.set(spawn.x,0,spawn.z);f.shadow.visible=true;ensureFighterVisible(f);fighters.push(f)}}else{for(let i=0;i<count-1;i++){const spawn=safeSpawn(i+1);const botName=characterNames[(i+1)%characterNames.length];const f=makeFighter(botName,charColors[(i+1)%charColors.length],spawn.x,spawn.z,false);applyCharacter(f,botName);setFighterName(f,botName);f.aiLevel=level;fighters.push(f)}}playing=true;if(online){camera.position.set(0,27,38);camera.lookAt(0,0,0)}camera.updateMatrixWorld(true);renderer.setRenderTarget(null);renderer.setScissorTest(false);renderer.setViewport(0,0,renderer.domElement.width,renderer.domElement.height);renderer.resetState();playerHudSignature='';renderPlayerHud();$('overlay').style.display='none';$('mobileControls').style.display=matchMedia('(pointer: coarse)').matches?'block':'none';$('status').textContent='ROUND 1 · '+fighters.length+' FIGHTERS';toast('FIGHT! 함정과 구멍을 조심하세요!')}
-function applyCharacter(f,name){const key=characterNames.includes(name)?name:'파이터',st=CHARACTER_STATS[key];f.character=key;f.moveMultiplier=st.move;f.pushMultiplier=st.push;f.cooldownMultiplier=st.cool;f.jumpMultiplier=st.jump;f.massMultiplier=st.mass;f.color=f.color||chosenColor;}
+function applyCharacter(f,name){const key=characterNames.includes(name)?name:'밸런스',st=CHARACTER_STATS[key];f.character=key;f.moveMultiplier=st.move;f.pushMultiplier=st.push;f.cooldownMultiplier=st.cool;f.jumpMultiplier=st.jump;f.massMultiplier=st.mass;f.color=f.color||chosenColor;}
 function ensureFighterVisible(f){
  if(!f||!f.g)return;
  if(!scene.children.includes(f.g))scene.add(f.g);
