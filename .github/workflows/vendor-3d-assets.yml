@@ -29,12 +29,12 @@ jobs:
           set -euo pipefail
           mkdir -p assets/models
           download() {
-            local path="$1"
+            local url="$1"
             local name="$2"
-            echo "Downloading $name"
+            echo "Downloading $name from $url"
             curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
               --connect-timeout 20 --max-time 240 \
-              "https://characters.vinish.dev/${path}" \
+              "$url" \
               --output "assets/models/${name}"
             python - "assets/models/${name}" <<'PY'
           import pathlib, sys
@@ -56,6 +56,19 @@ jobs:
           download vd-humanoid/a6-actions.glb a6-actions.glb
           download vd-humanoid/a7-unarmed-combat.glb a7-unarmed-combat.glb
           download vd-humanoid/a4-jumps-climbing.glb a4-jumps-climbing.glb
+          download https://mint.gg/free-3d-models/download/dark-fantasy-castle.glb dark-fantasy-castle.glb
+          download https://mint.gg/free-3d-models/download/medieval-blacksmith-forge.glb medieval-blacksmith-forge.glb
+          download https://mint.gg/free-3d-models/download/iceberg-model.glb iceberg-model.glb
+          download https://mint.gg/free-3d-models/download/jungle-temple-ruins.glb jungle-temple-ruins.glb
+          download https://mint.gg/free-3d-models/download/abandoned-lighthouse.glb abandoned-lighthouse.glb
+          download https://mint.gg/free-3d-models/download/container-port-terminal.glb container-port-terminal.glb
+          download https://mint.gg/free-3d-models/download/rotating-ring-space-station.glb rotating-ring-space-station.glb
+          download https://mint.gg/free-3d-models/download/destroyed-building-ruins.glb destroyed-building-ruins.glb
+          download https://mint.gg/free-3d-models/download/pirate-ship.glb pirate-ship.glb
+          download https://mint.gg/free-3d-models/download/cyberpunk-city-building.glb cyberpunk-city-building.glb
+          download https://mint.gg/free-3d-models/download/red-suspension-bridge.glb red-suspension-bridge.glb
+          download https://mint.gg/free-3d-models/download/shipwreck.glb shipwreck.glb
+          download https://mint.gg/free-3d-models/download/quartz-crystal-cluster.glb quartz-crystal-cluster.glb
 
       - name: Commit assets to the game repository
         shell: bash
