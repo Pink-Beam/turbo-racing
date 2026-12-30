@@ -342,7 +342,7 @@ const humanModelLoader=new GLTFLoader();
 const humanModelUrls={
  '밸런스':'https://models.vinish.dev/people/casual-man.glb',
  '골리앗':'https://models.vinish.dev/people/construction-worker.glb',
- '번개':'https://models.vinish.dev/people/runner-woman.glb',
+ '번개':'https://models.vinish.dev/people/runner.glb',
  '레슬러':'https://models.vinish.dev/people/soldier.glb',
  '파워맨':'https://models.vinish.dev/people/business-man.glb',
  '바위':'https://models.vinish.dev/people/doctor.glb',
@@ -357,17 +357,21 @@ function loadRealHumanModel(f){
   if(!f.g||f.realModel)return;
   const model=cloneSkinnedModel(gltf.scene);
   model.name='realisticHumanModel';
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){m.side=THREE.DoubleSide;m.needsUpdate=true}}}});
-  model.position.set(0,0,0);f.g.add(model);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;o.visible=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){m.side=THREE.DoubleSide;m.needsUpdate=true}}}});
+  // Fit the real-world GLB proportions to the game's fighter scale and ground.
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+  if(size.y>0){const targetHeight=f.character==='골리앗'||f.character==='바위'?2.65:f.character==='꼬마'?1.65:2.2;model.scale.setScalar(targetHeight/size.y);model.updateMatrixWorld(true);const grounded=new THREE.Box3().setFromObject(model);model.position.y-=grounded.min.y;}
+  model.position.x=0;model.position.z=0;f.g.add(model);
   for(const child of f.g.children){if(child!==model){child.userData.hideForRealModel=true;child.visible=false}}
-  f.realModel=model;f.realModelMixer=new THREE.AnimationMixer(model);
+  model.visible=true;f.realModel=model;f.realModelMixer=new THREE.AnimationMixer(model);
   const findClip=(words)=>gltf.animations.find(c=>words.some(w=>c.name.toLowerCase().includes(w)));
   const clips={idle:findClip(['idle','stand']),walk:findClip(['walk']),run:findClip(['run'])};
   f.realModelActions={};
   for(const [key,clip] of Object.entries(clips)){if(clip){const action=f.realModelMixer.clipAction(clip);action.enabled=true;action.setEffectiveTimeScale(1);f.realModelActions[key]=action}}
   f.realModelCurrent='';const first=f.realModelActions.idle||f.realModelActions.walk||f.realModelActions.run;
   if(first){first.reset().play();f.realModelCurrent=first===f.realModelActions.idle?'idle':first===f.realModelActions.walk?'walk':'run'}
- }).catch(err=>console.warn('[RUMBLE][MODEL] human model load failed; using fallback character',f.character,err));
+ }).catch(err=>{console.error('[RUMBLE][MODEL] human model load failed',f.character,url,err);if(!f._modelLoadWarned){f._modelLoadWarned=true;toast('캐릭터 모델 로딩 실패: '+f.character+' · 새로고침해 주세요')}});
 }
 
 const fighters=[];let player,playing=false,matchFinished=false;
