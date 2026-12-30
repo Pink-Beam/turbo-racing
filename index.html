@@ -190,7 +190,39 @@ function makeFighter(name,color,x,z,playerFlag=false){
   for(const s of [-1,1]){const armPivot=new THREE.Group();armPivot.position.set(s*.25,.03,.32);torsoPivot.add(armPivot);capsule(armPivot,0xf4f1e8,0,-.18,0,.09,.25);const legPivot=new THREE.Group();legPivot.position.set(s*.25,-.12,-.52);torsoPivot.add(legPivot);capsule(legPivot,0xf4f1e8,0,-.15,0,.095,.25);ball(legPivot,0xf4f1e8,0,-.29,.06,.11,.07,.15);limbs.push({armPivot,legPivot,side:s})}
   const tail=ball(torso,0xf4f1e8,0,.24,-.82,.09,.1,.3);tail.rotation.x=-.8;
  }else{
-  face();eyes();brows();box(torso,color,0,0,0,.65,.7,.4);addHumanLimbs(color,0x30313a);
+  // Cute chibi hoodie mascot: oversized expressive face, soft rounded silhouette and colorful details.
+  characterScale=1.08;
+  const coat=Number(color)||0xe7a94b;
+  const shade=new THREE.Color(coat).multiplyScalar(.72).getHex();
+  const pale=new THREE.Color(coat).lerp(new THREE.Color(0xffffff),.72).getHex();
+  const hair=0x493044;
+  ball(headPivot,shade,0,.13,-.105,.49,.48,.31);
+  face(.445,.445,.39);
+  ball(headPivot,0xf0c5a4,-.405,.13,.015,.105,.13,.12);
+  ball(headPivot,0xf0c5a4,.405,.13,.015,.105,.13,.12);
+  ball(headPivot,hair,-.16,.49,.005,.25,.17,.29);
+  ball(headPivot,hair,.055,.56,.035,.20,.20,.27);
+  ball(headPivot,hair,.22,.48,-.005,.18,.15,.25);
+  eyes(.155,.17,.382,.052);
+  for(const side of [-1,1]){
+   ball(headPivot,0xf28da0,side*.275,.035,.348,.075,.038,.018);
+   ball(headPivot,0xffffff,side*.155,.17,.424,.012,.014,.008);
+  }
+  smile(-.055,.414);
+  ball(torso,coat,0,-.12,0,.405,.49,.285);
+  ball(torso,shade,0,-.39,.19,.235,.12,.105);
+  box(torso,pale,0,-.12,.287,.025,.39,.018);
+  for(const side of [-1,1]){
+   ball(torso,0xffe6a8,side*.105,-.105,.296,.025,.025,.014);
+  }
+  const badge=part(torso,new THREE.CircleGeometry(.085,24),mat(pale),.19,.015,.292);
+  badge.rotation.z=-.12;
+  ball(torso,0xff8da8,.19,.035,.31,.035,.035,.018);
+  addHumanLimbs(coat,shade,0x343044,.19,.5);
+  for(const side of [-1,1]){
+   const foot=limbs.find(l=>l.side===side)?.legPivot;
+   if(foot)ball(foot,pale,0,-.45,.19,.15,.07,.13);
+  }
  }
  const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57*characterScale,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
