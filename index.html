@@ -122,7 +122,12 @@ const MAP_DESCRIPTIONS=[
  '끊어진 현수교와 수직 절벽, 불타는 협곡 사이에 걸린 전장'
 ];
 let mapAnimators=[];
-function mapMat(color,rough=.55,metal=.15,emissive=0,emissiveIntensity=.35){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity})}
+let activeMapDetailBump=null;
+function mapMat(color,rough=.55,metal=.15,emissive=0,emissiveIntensity=.35){
+ const material=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity});
+ if(activeMapDetailBump&&rough>.45){material.bumpMap=activeMapDetailBump;material.bumpScale=.035}
+ return material;
+}
 function mapAdd(root,geometry,material,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
  const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh);return mesh
 }
@@ -312,7 +317,7 @@ function makeMapFloorMaterial(index,theme){
  }
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const bump=new THREE.CanvasTexture(bumpCanvas);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
- activeMapFloorTexture=texture;
+ activeMapFloorTexture=texture;activeMapDetailBump=bump;
  return new THREE.MeshStandardMaterial({color:0xffffff,map:texture,bumpMap:bump,bumpScale:style==='ice'?.025:.065,roughness:theme.rough,metalness:theme.metal});
 }
 function mapSetBackground(index,theme){
@@ -340,7 +345,7 @@ function mapBuildMountainRidge(root,theme,axis,offset,index){
  }
  for(let r=0;r<rows;r++)for(let i=0;i<segments;i++){
   const a=r*(segments+1)+i,b=a+1,c=a+segments+1,d=c+1;
-  indices.push(a,c,b,b,c,d);
+  if(axis==='back'||(axis==='side'&&offset>0))indices.push(a,b,c,b,d,c);else indices.push(a,c,b,b,c,d);
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
  const material=mapMat(theme.side,.96,.04);
