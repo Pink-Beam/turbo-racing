@@ -235,7 +235,7 @@ const CHARACTER_STATS={밸런스:{move:1,push:1,cool:1,jump:1,mass:1},골리앗:
 const CHARACTER_DESC={밸런스:'속도와 힘이 고르게 분배된 기본형',골리앗:'거대한 체격과 압도적인 한 방을 가진 파워형',번개:'네 발로 질주하는 초고속 민첩형',레슬러:'넓은 체격과 강한 밀치기에 특화된 거구형',파워맨:'단단한 체격과 강한 공격력을 가진 근력형',바위:'최고 수준의 무게와 밀치기 저항을 가진 탱커형',꼬마:'작고 낮은 자세로 빠르게 움직이는 민첩형',점프맨:'높은 점프와 공중 기동에 특화된 타입'};
 const colorNames=['선셋 오렌지','스카이 블루','체리 핑크','라임 그린','스톤 그레이','크림 옐로','로즈 레드','로열 블루','퍼플','화이트'];
 const charColors=[0xe7a94b,0x4f91d0,0xe87d9a,0x79b86b,0x9a8a74,0xf2c7a2,0xc95e73,0x5476a8,0x7453a2,0xf0eee2];
-let chosenCharacter='파이터',chosenColor=charColors[0],mode='single',difficulty=1,roomCode='',playerId=crypto.randomUUID(),roomListener=null,roomStatusListener=null,roomStartPoll=null,roomStartLastStatus=null,roomStartPollErrorShown=false,roomData=null,lastNet=0,netPlayers={},roomMatchId=null,finishHandled=false,nickname='',lastImpulseId=null;
+let chosenCharacter='밸런스',chosenColor=charColors[0],mode='single',difficulty=1,roomCode='',playerId=crypto.randomUUID(),roomListener=null,roomStatusListener=null,roomStartPoll=null,roomStartLastStatus=null,roomStartPollErrorShown=false,roomData=null,lastNet=0,netPlayers={},roomMatchId=null,finishHandled=false,nickname='',lastImpulseId=null;
 const $=id=>document.getElementById(id);
 function submitNickname(){const value=$('nicknameInput').value.trim().replace(/\s+/g,' ');if(value.length<2||value.length>12){alert('닉네임은 2~12자로 입력해 주세요.');return}nickname=value;try{localStorage.setItem('rumbleNickname',nickname)}catch(e){}showMenu('homeMenu')}
 $('nicknameSubmit').type='button';$('nicknameSubmit').addEventListener('click',submitNickname);
@@ -244,9 +244,9 @@ function fillChars(id){$(id).innerHTML=charColors.map((c,i)=>'<option value="'+c
 function renderCharacterPicker(selectId,gridId,previewId){
  const select=$(selectId),grid=$(gridId),preview=$(previewId);if(!select||!grid||!preview)return;
  const st=CHARACTER_STATS[chosenCharacter]||CHARACTER_STATS.밸런스;
- grid.innerHTML=characterNames.map((name,i)=>'<button type="button" class="character-card'+(chosenCharacter===name?' active':'')+'" data-char="'+name+'"><span class="character-avatar" style="background:linear-gradient(145deg,#ffffff,#'+charColors[i%charColors.length].toString(16).padStart(6,'0')+')">'+(i+1)+'</span><strong>'+name+'</strong><small>'+['BALANCED','POWER','SPEED','TECH','HEAVY','TANK','AGILE','POWER'][i]+'</small></button>').join('');
- preview.innerHTML='<span class="character-avatar">'+(characterNames.indexOf(chosenCharacter)+1)+'</span><div style="flex:1;min-width:0"><strong>'+chosenCharacter+' · '+CHARACTER_DESC[chosenCharacter]+'</strong><span>이동 '+st.move+'배 · 밀치기 '+st.push+'배 · 쿨타임 '+st.cool+'배 · 점프 '+st.jump+'배 · 무게 '+st.mass+'배</span></div>';
- grid.querySelectorAll('[data-char]').forEach(btn=>btn.onclick=()=>{chosenCharacter=btn.dataset.char;renderCharacterPicker('character','singleCharacterGrid','singleCharacterPreview');renderCharacterPicker('character','singleCharacterGrid','singleCharacterPreview');
+ grid.innerHTML=characterNames.map((name,i)=>'<button type="button" class="character-card'+(chosenCharacter===name?' active':'')+'" data-char="'+name+'"><span class="character-avatar" style="background:linear-gradient(145deg,#ffffff,#'+charColors[i%charColors.length].toString(16).padStart(6,'0')+')">'+['⚖️','🦍','🐕','🤼','💪','🪨','👶','🦘'][i]+'</span><strong>'+name+'</strong><small>'+['BALANCED','POWER','SPEED','TECH','HEAVY','TANK','AGILE','POWER'][i]+'</small></button>').join('');
+ preview.innerHTML='<span class="character-avatar">'+['⚖️','🦍','🐕','🤼','💪','🪨','👶','🦘'][characterNames.indexOf(chosenCharacter)]+'</span><div style="flex:1;min-width:0"><strong>'+chosenCharacter+' · '+CHARACTER_DESC[chosenCharacter]+'</strong><span>이동 '+st.move+'배 · 밀치기 '+st.push+'배 · 쿨타임 '+st.cool+'배 · 점프 '+st.jump+'배 · 무게 '+st.mass+'배</span></div>';
+ grid.querySelectorAll('[data-char]').forEach(btn=>btn.onclick=()=>{chosenCharacter=btn.dataset.char;renderCharacterPicker('character','singleCharacterGrid','singleCharacterPreview');
 renderCharacterPicker('multiCharacter','multiCharacterGrid','multiCharacterPreview');renderCharacterPicker('waitingCharacter','waitingCharacterGrid','waitingCharacterPreview');if(roomCode)update(ref(db,'rooms/'+roomCode+'/players/'+playerId),{character:chosenCharacter}).catch(e=>toast('캐릭터 변경 실패: '+e.message))});
 }
 
