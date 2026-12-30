@@ -1267,15 +1267,25 @@ function animateBody(f,dt,moving){
   if(f.stun<=0)f._hitAnimationStarted=false;
   if(f.pushAnim<=0)f._pushAnimationStarted=false;
   if(f.defending){
-   if(f.realModelCurrent!=='@block')playHumanModelAction(f,'block',0,true);
+   if(f.character==='밸런스'&&f.realModelCurrent!=='@block')playHumanModelAction(f,'block',0,true);
   }else{
-   if(f.stun>0&&!f._hitAnimationStarted){f._hitAnimationStarted=playHumanModelAction(f,'hit front',.78,false)}
-   else if(f.pushAnim>0&&!f._pushAnimationStarted){f._pushAnimationStarted=playHumanModelAction(f,'push',.52,false)||playHumanModelAction(f,'punch',.5,false)}
-   else if(f.jumpAnimPending){f.jumpAnimPending=false;playHumanModelAction(f,'jump in place',.62,false)}
+   if(f.stun>0&&!f._hitAnimationStarted&&f.character==='밸런스'){f._hitAnimationStarted=playHumanModelAction(f,'hit front',.78,false)}
+   else if(f.pushAnim>0&&!f._pushAnimationStarted&&f.character==='밸런스'){f._pushAnimationStarted=playHumanModelAction(f,'push',.52,false)||playHumanModelAction(f,'punch',.5,false)}
+   else if(f.jumpAnimPending){
+    f.jumpAnimPending=false;
+    const jump=f.realModelActions.jump;
+    if(jump){
+     const previous=f.realModelActiveAction;
+     jump.reset();jump.enabled=true;jump.setLoop(THREE.LoopOnce,1);jump.clampWhenFinished=true;
+     jump.setEffectiveTimeScale(Math.max(.65,jump.getClip().duration/.62));jump.fadeIn(.08).play();
+     if(previous&&previous!==jump)previous.fadeOut(.08);
+     f.realModelActiveAction=jump;f.realModelCurrent='@jump';f.realModelActionLock=.52;
+    }else if(f.character==='밸런스')playHumanModelAction(f,'jump in place',.62,false);
+   }
    if(f.realModelActionLock>0)f.realModelActionLock=Math.max(0,f.realModelActionLock-dt);
    if(!f.realModelActionLock){
     const wanted=moving&&f.stun<=0?(speed>3.2?'run':'walk'):'idle';
-    const next=f.realModelActions[wanted]||f.realModelActions.walk||f.realModelActions.idle;
+    const next=f.realModelActions[wanted]||f.realModelActions.walk||f.realModelActions.run||f.realModelActions.idle;
     if(next&&f.realModelCurrent!==wanted){
      const current=f.realModelActiveAction;next.reset().play();
      if(current&&current!==next)current.fadeOut(.18);else next.fadeIn(.18);
@@ -1292,6 +1302,20 @@ function animateBody(f,dt,moving){
   else{limb.legPivot.rotation.x=walk*.72*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.12}
  }
  if(f.pushAnim>0){const p=Math.min(1,f.pushAnim/.38);for(const limb of f.limbs){if(limb.side===1){limb.armPivot.rotation.x=-1.35*(1-p*.25);limb.armPivot.rotation.z=-.12-p*.25}}}
+ if(f.modelMotionPivot){
+  const isStaticCreature=!f.realModelActions;
+  if(isStaticCreature){
+   const gait=moving&&f.grounded?Math.abs(Math.sin(f.phase*2)):0;
+   const speciesHop=f.character==='캥거루'?.075:f.character==='골리앗'?.035:f.character==='번개늑대'?.05:.042;
+   const idleBob=moving?0:Math.sin(performance.now()*.0024+f.phase)*.012;
+   f.modelMotionPivot.position.y=(f.modelMotionBaseY||0)+(gait*speciesHop)+idleBob;
+   f.modelMotionPivot.rotation.x=(f.pushAnim>0?-.18*Math.min(1,f.pushAnim/.24):0)+(f.stun>0?.1:0);
+   f.modelMotionPivot.rotation.z=moving?Math.sin(f.phase)*.025:0;
+  }else{
+   f.modelMotionPivot.position.y=f.modelMotionBaseY||0;
+   f.modelMotionPivot.rotation.set(0,0,0);
+  }
+ }
  f.torsoPivot.rotation.z=THREE.MathUtils.lerp(f.torsoPivot.rotation.z,-f.vx*.055,.18);
  f.torsoPivot.rotation.x=THREE.MathUtils.lerp(f.torsoPivot.rotation.x,(f.baseTorsoX||0)+f.vz*.045,.18);
  f.torsoPivot.rotation.z+=Math.sin(f.phase*2)*.012*blend;f.headPivot.rotation.y=Math.sin(f.phase*.7)*.07;f.g.rotation.y=Math.atan2(f.faceX,f.faceZ);f.pushAnim=Math.max(0,f.pushAnim-dt)
