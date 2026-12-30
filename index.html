@@ -386,16 +386,23 @@ function addFantasyArmor(model,character){
  };
  const torso=bones.Spine2||bones.Spine1,hips=bones.Hips,head=bones.Head;
  if(torso){
+  // A fitted cloth under-tunic sits beneath the sculpted cuirass instead of leaving the base layer exposed.
+  add(torso,new THREE.CylinderGeometry(.245,.31,.48,28,2,true),cloth,[0,-.19,0],[1,1,.92]);
   const shape=new THREE.Shape();shape.moveTo(-.31,.17);shape.lineTo(.31,.17);shape.lineTo(.28,-.10);shape.quadraticCurveTo(0,-.31,-.28,-.10);shape.closePath();
-  const plate=new THREE.ExtrudeGeometry(shape,{depth:.075,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025});
-  add(torso,plate,metal,[0,-.07,.105],[1,1,1]);
+  const plate=new THREE.ExtrudeGeometry(shape,{depth:.075,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.025,bevelThickness:.025});
+  add(torso,plate,metal,[0,-.07,.135],[1,1,1]);
   const crest=new THREE.Shape();crest.moveTo(0,.12);crest.lineTo(.075,0);crest.lineTo(0,-.13);crest.lineTo(-.075,0);crest.closePath();
-  add(torso,new THREE.ShapeGeometry(crest),trim,[0,-.035,.19],[.78,.78,.8]);
-  add(torso,new THREE.IcosahedronGeometry(.052,1),glow,[0,-.02,.205],[1,1,1]);
-  // Layered collar and a fitted waist sash, following the actual skeleton.
-  add(torso,new THREE.TorusGeometry(.205,.026,10,32),trim,[0,.205,.005],[1.16,.8,1], [Math.PI/2,0,0]);
+  add(torso,new THREE.ShapeGeometry(crest),trim,[0,-.035,.218],[.78,.78,.8]);
+  add(torso,new THREE.IcosahedronGeometry(.052,1),glow,[0,-.02,.235],[1,1,1]);
+  // Layered collar and engraved shoulder-to-waist trim, following the actual skeleton.
+  add(torso,new THREE.TorusGeometry(.205,.026,10,32),trim,[0,.205,.005],[1.16,.8,1],[Math.PI/2,0,0]);
+  add(torso,new THREE.TorusGeometry(.255,.012,8,36),trim,[0,-.26,.012],[1.1,.75,1],[Math.PI/2,0,0]);
  }
  if(hips){
+  add(hips,new THREE.CylinderGeometry(.23,.31,.27,28,1,true),cloth,[0,-.075,0],[1,1,.96]);
+  const tabardShape=new THREE.Shape();tabardShape.moveTo(-.17,.10);tabardShape.lineTo(.17,.10);tabardShape.lineTo(.22,-.48);tabardShape.quadraticCurveTo(0,-.55,-.22,-.48);tabardShape.closePath();
+  add(hips,new THREE.ShapeGeometry(tabardShape),cloth,[0,-.04,.18],[1,1,1]);
+  add(hips,new THREE.ShapeGeometry(tabardShape),cloth,[0,-.04,-.18],[1,1,1],[0,Math.PI,0]);
   add(hips,new THREE.TorusGeometry(.235,.034,10,40),trim,[0,-.035,0],[1.18,.83,1],[Math.PI/2,0,0]);
   add(hips,new THREE.BoxGeometry(.12,.13,.055),metal,[0,-.04,.218]);
   add(hips,new THREE.OctahedronGeometry(.066,1),glow,[0,-.04,.255]);
@@ -412,8 +419,9 @@ function addFantasyArmor(model,character){
   add(forearm,new THREE.TorusGeometry(.086,.018,8,24),trim,[0,-.225,.015],[1,1,1],[0,0,0]);
   add(leg,new THREE.CylinderGeometry(.085,.112,.27,16,1,false),metal,[0,-.115,.025],[1,1,1]);
   add(leg,new THREE.BoxGeometry(.15,.19,.055),trim,[0,-.105,.102]);
-  add(foot,new THREE.SphereGeometry(1,20,14),metal,[0,.005,.075],[.105,.07,.17]);
-  add(foot,new THREE.BoxGeometry(.13,.035,.16),trim,[0,-.025,.14]);
+  add(foot,new THREE.CylinderGeometry(.095,.13,.19,18,1,false),metal,[0,.025,.015],[1,1,1]);
+  add(foot,new THREE.SphereGeometry(1,20,14),metal,[0,.005,.095],[.12,.075,.19]);
+  add(foot,new THREE.BoxGeometry(.15,.035,.18),trim,[0,-.025,.16]);
  }
  if(cfg.cape&&torso){
   const capeShape=new THREE.Shape();capeShape.moveTo(-.18,.08);capeShape.lineTo(.18,.08);capeShape.lineTo(.31,-.62);capeShape.quadraticCurveTo(0,-.73,-.31,-.62);capeShape.closePath();
@@ -483,7 +491,7 @@ function loadRealHumanModel(f){
   for(const child of f.g.children){if(child!==model&&child!==f.nameTag){child.userData.hideForRealModel=true;child.visible=false}}
   model.visible=true;f.realModel=model;f.realModelGltf=gltf;f.realModelAnimations=gltf.animations||[];
   if(f.nameTag)f.nameTag.position.y=(targetHeight+.28)/(f.g.scale.y||1);
-  if(f.shadow){f.shadow.scale.setScalar(Math.max(.72,targetHeight/2.05))}
+  if(f.shadow){f.shadow.geometry.dispose();f.shadow.geometry=new THREE.CircleGeometry(.26+targetHeight*.16,28);f.shadow.scale.setScalar(1)}
   f.realModelMixer=new THREE.AnimationMixer(model);
   const findClip=words=>f.realModelAnimations.find(c=>words.some(w=>c.name.toLowerCase().includes(w)));
   const clips={idle:findClip(['idle','stand']),walk:findClip(['walk']),run:findClip(['run'])};
