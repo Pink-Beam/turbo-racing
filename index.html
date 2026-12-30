@@ -48,10 +48,15 @@ const db = getDatabase(firebaseApp);
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinnedModel } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 (()=>{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,30,65);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,130);camera.position.set(0,25,34);camera.lookAt(0,0,0);
 const mobileGraphics=matchMedia('(pointer:coarse)').matches||innerWidth<700;const renderer=new THREE.WebGLRenderer({antialias:!mobileGraphics,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?1:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.prepend(renderer.domElement);
+const pmremGenerator=new THREE.PMREMGenerator(renderer);pmremGenerator.compileEquirectangularShader();
+const environmentScene=new RoomEnvironment();
+const pbrEnvironment=pmremGenerator.fromScene(environmentScene,.04).texture;
+scene.environment=pbrEnvironment;environmentScene.dispose();pmremGenerator.dispose();
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;toast('그래픽 장치가 일시적으로 중단됐어요. 다시 시작해 주세요.')},false);
 renderer.domElement.addEventListener('webglcontextrestored',()=>{renderer.resetState();resizeGame();camera.updateProjectionMatrix();toast('그래픽 화면을 복구했어요.')},false);
 scene.add(new THREE.HemisphereLight(0xc6e4ff,0x263044,2.1));const sun=new THREE.DirectionalLight(0xffe2b4,3.4);sun.position.set(-10,19,11);sun.castShadow=true;sun.shadow.mapSize.set(mobileGraphics?1024:2048,mobileGraphics?1024:2048);sun.shadow.camera.left=-22;sun.shadow.camera.right=22;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;scene.add(sun);
@@ -381,7 +386,7 @@ function addFantasyArmor(model,character){
  const glow=new THREE.MeshStandardMaterial({color:cfg.glow,emissive:cfg.glow,emissiveIntensity:.48,metalness:.42,roughness:.2});
  const bones={};model.traverse(o=>{if(o.isBone)bones[o.name]=o});
  const add=(boneName,geometry,material,position=[0,0,0],scale=[1,1,1],rotation=[0,0,0])=>{
-  const parent=bones[boneName];if(!parent)return null;
+  const parent=typeof boneName==='string'?bones[boneName]:boneName;if(!parent||typeof parent.add!=='function')return null;
   const mesh=new THREE.Mesh(geometry,material);mesh.position.set(...position);mesh.scale.set(...scale);mesh.rotation.set(...rotation);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;parent.add(mesh);return mesh;
  };
  const torso=bones.Spine2||bones.Spine1,hips=bones.Hips,head=bones.Head;
@@ -520,7 +525,7 @@ function playHumanModelAction(f,name,lockSeconds=0,loop=false){
  return true;
 }
 function makeModelPreview(slot,character,fighter=null){
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x142338);
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x142338);scene.environment=pbrEnvironment;
  scene.add(new THREE.HemisphereLight(0xcdeaff,0x26354a,2.1));
  const key=new THREE.DirectionalLight(0xffe3ba,3.2);key.position.set(-2,4,4);scene.add(key);
  const fill=new THREE.DirectionalLight(0x64cfff,1.2);fill.position.set(3,2,-3);scene.add(fill);
