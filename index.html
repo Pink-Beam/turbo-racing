@@ -45,6 +45,8 @@ import { getDatabase, ref, set, get, update, onValue, runTransaction, onDisconne
 const firebaseApp = initializeApp({apiKey:"AIzaSyDxhYJ5s5QnzLaTuvi3WJHClDxLWOisHXY",authDomain:"rumble-club.firebaseapp.com",databaseURL:"https://rumble-club-default-rtdb.firebaseio.com",projectId:"rumble-club",storageBucket:"rumble-club.firebasestorage.app",messagingSenderId:"205629030632",appId:"1:205629030632:web:ecebdb5225b915dda0c95d"});
 const db = getDatabase(firebaseApp);
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkinnedModel } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js';
 (()=>{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x101827);scene.fog=new THREE.Fog(0x101827,30,65);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,130);camera.position.set(0,25,34);camera.lookAt(0,0,0);
@@ -331,8 +333,42 @@ function makeFighter(name,color,x,z,playerFlag=false){
  const shadowMat=new THREE.MeshBasicMaterial({color:0x080d14,transparent:true,opacity:.34,depthWrite:false});
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.57*characterScale,24),shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.set(x,.035,z);scene.add(shadow);
  g.scale.setScalar(characterScale);
- return{name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,spawnGrace:0,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0,character:name};
+ const fighter={name,color,g,shadow,torso,head,bodyMat,torsoPivot,headPivot,limbs,x,z,vx:0,vz:0,vy:0,hp:100,alive:true,player:playerFlag,spawnGrace:0,stun:0,cool:0,phase:Math.random()*6,grounded:true,faceX:0,faceZ:1,pushAnim:0,character:name};
+ loadRealHumanModel(fighter);
+ return fighter;
 }
+const humanModelLoader=new GLTFLoader();
+const humanModelUrls={
+ '밸런스':'https://models.vinish.dev/people/casual-man.glb',
+ '골리앗':'https://models.vinish.dev/people/construction-worker.glb',
+ '번개':'https://models.vinish.dev/people/runner-woman.glb',
+ '레슬러':'https://models.vinish.dev/people/soldier.glb',
+ '파워맨':'https://models.vinish.dev/people/business-man.glb',
+ '바위':'https://models.vinish.dev/people/doctor.glb',
+ '꼬마':'https://models.vinish.dev/people/casual-woman.glb',
+ '점프맨':'https://models.vinish.dev/people/business-woman.glb'
+};
+const humanModelCache=new Map();
+function loadRealHumanModel(f){
+ const url=humanModelUrls[f.character];if(!url)return;
+ if(!humanModelCache.has(url))humanModelCache.set(url,humanModelLoader.loadAsync(url));
+ humanModelCache.get(url).then(gltf=>{
+  if(!f.g||f.realModel)return;
+  const model=cloneSkinnedModel(gltf.scene);
+  model.name='realisticHumanModel';
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){m.side=THREE.DoubleSide;m.needsUpdate=true}}}});
+  model.position.set(0,0,0);f.g.add(model);
+  for(const child of f.g.children){if(child!==model){child.userData.hideForRealModel=true;child.visible=false}}
+  f.realModel=model;f.realModelMixer=new THREE.AnimationMixer(model);
+  const findClip=(words)=>gltf.animations.find(c=>words.some(w=>c.name.toLowerCase().includes(w)));
+  const clips={idle:findClip(['idle','stand']),walk:findClip(['walk']),run:findClip(['run'])};
+  f.realModelActions={};
+  for(const [key,clip] of Object.entries(clips)){if(clip){const action=f.realModelMixer.clipAction(clip);action.enabled=true;action.setEffectiveTimeScale(1);f.realModelActions[key]=action}}
+  f.realModelCurrent='';const first=f.realModelActions.idle||f.realModelActions.walk||f.realModelActions.run;
+  if(first){first.reset().play();f.realModelCurrent=first===f.realModelActions.idle?'idle':first===f.realModelActions.walk?'walk':'run'}
+ }).catch(err=>console.warn('[RUMBLE][MODEL] human model load failed; using fallback character',f.character,err));
+}
+
 const fighters=[];let player,playing=false,matchFinished=false;
 const characterNames=['밸런스','골리앗','번개','레슬러','파워맨','바위','꼬마','점프맨'];
 const CHARACTER_STATS={밸런스:{move:1,push:1,cool:1,jump:1,mass:1},골리앗:{move:.75,push:1.7,cool:1.5,jump:.8,mass:1.5},번개:{move:1.7,push:.8,cool:.7,jump:1.4,mass:.7},레슬러:{move:.9,push:1.4,cool:1.2,jump:.9,mass:1.3},파워맨:{move:.95,push:1.5,cool:1.3,jump:.9,mass:1.35},바위:{move:.7,push:1.5,cool:1.5,jump:.75,mass:1.6},꼬마:{move:1.5,push:.75,cool:.7,jump:1.3,mass:.75},점프맨:{move:1.2,push:.9,cool:.8,jump:1.7,mass:.85}};
@@ -429,7 +465,7 @@ function ensureFighterVisible(f){
  if(!scene.children.includes(f.g))scene.add(f.g);
  f.g.visible=true;f.g.position.set(f.x,Number.isFinite(f.g.position.y)?f.g.position.y:0,f.z);
  f.g.traverse(o=>{
-  o.visible=true;
+  o.visible=o.userData?.hideForRealModel?false:true;
   if(o.isMesh){o.frustumCulled=false;o.renderOrder=3;if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];for(const m of materials){m.visible=true;m.side=THREE.DoubleSide;m.needsUpdate=true}}}
  });
  if(f.shadow){if(!scene.children.includes(f.shadow))scene.add(f.shadow);f.shadow.visible=true;f.shadow.position.set(f.x,.04,f.z)}
@@ -449,7 +485,7 @@ const particles=[];function spawnBurst(x,y,z,color){for(let i=0;i<16;i++){const 
 function inHole(x,z){return holes.some(h=>Math.abs(x-h.x)<h.w/2+.12&&Math.abs(z-h.z)<h.d/2+.12)}
 function aiSafeDirection(f,tx,tz){const base=Math.atan2(tz-f.z,tx-f.x);let best=null,bestScore=Infinity;for(let k=0;k<32;k++){const a=base+k*Math.PI/16,mx=Math.cos(a),mz=Math.sin(a);let safe=true,minHazard=Infinity;for(const step of [.35,.7,1.05,1.4,1.8,2.2]){const x=f.x+mx*step,z=f.z+mz*step;if(inHole(x,z)||Math.abs(x)>halfW-.8||Math.abs(z)>halfD-.8){safe=false;break}for(const gr of grinders){const gd=Math.hypot(x-gr.x,z-gr.z)-(gr.r+.65);minHazard=Math.min(minHazard,gd);if(gd<0){safe=false;break}}if(!safe)break}if(!safe)continue;const score=Math.hypot(tx-(f.x+mx*1.8),tz-(f.z+mz*1.8))-Math.min(1.5,Math.max(0,minHazard))*.12;if(score<bestScore){bestScore=score;best={x:mx,z:mz}}}return best||{x:0,z:0}}
 function eliminate(f,reason){if(!f.alive)return;f.alive=false;f.eliminatedAt=Date.now();spawnBurst(f.x,Math.max(.5,f.g.position.y+1),f.z,f.color);scene.remove(f.g);if(f.shadow)f.shadow.visible=false;const killerName=f.lastAttackerAt&&Date.now()-f.lastAttackerAt<10000?f.lastAttackerName:null;const victimName=f.displayName||f.name||'플레이어';if(mode==='multi'&&f.player&&roomCode)update(ref(db,'rooms/'+roomCode+'/players/'+playerId),{alive:false,eliminatedAt:f.eliminatedAt,eliminationReason:reason,killerName}).catch(e=>console.warn('elimination sync failed',e));killToast(killerName?killerName+'가 '+victimName+'를 밀쳐 탈락시킴':victimName+' 자살');if(mode==='single'&&f===player){playing=false;const overlay=$('overlay'),panel=document.querySelector('.panel');panel.querySelector('.eyebrow').textContent='KNOCKED OUT';panel.querySelector('h1').innerHTML='<span>GAME</span><br>OVER';panel.querySelector('p').textContent=reason==='PIT'?'경기장 밖으로 떨어졌어요. 다시 도전해 보세요!':'장애물에 부딪혀 탈락했어요. 다시 도전해 보세요!';$('play').textContent='다시 경기하기';overlay.style.display='grid';$('mobileControls').style.display='none';$('status').textContent='GAME OVER'}}
-function animateBody(f,dt,moving){const speed=Math.hypot(f.vx,f.vz);if(moving&&f.stun<=0){f.phase+=dt*(7+speed*1.4)}const walk=Math.sin(f.phase),blend=moving?Math.min(1,speed/1.8):0;for(const limb of f.limbs){if(f.character==='짱아'){limb.legPivot.rotation.x=walk*.42*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-.25+walk*.58*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.28}else if(f.character==='흰둥이'){limb.legPivot.rotation.x=walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.12}else{limb.legPivot.rotation.x=walk*.72*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.12}}if(f.pushAnim>0){const p=Math.min(1,f.pushAnim/.38);for(const limb of f.limbs){if(limb.side===1){limb.armPivot.rotation.x=-1.35*(1-p*.25);limb.armPivot.rotation.z=-.12-p*.25}}}f.torsoPivot.rotation.z=THREE.MathUtils.lerp(f.torsoPivot.rotation.z,-f.vx*.055,.18);f.torsoPivot.rotation.x=THREE.MathUtils.lerp(f.torsoPivot.rotation.x,(f.baseTorsoX||0)+f.vz*.045,.18);f.torsoPivot.rotation.z+=Math.sin(f.phase*2)*.012*blend;f.headPivot.rotation.y=Math.sin(f.phase*.7)*.07;f.g.rotation.y=Math.atan2(f.faceX,f.faceZ);f.pushAnim=Math.max(0,f.pushAnim-dt)}
+function animateBody(f,dt,moving){const speed=Math.hypot(f.vx,f.vz);if(f.realModelMixer)f.realModelMixer.update(dt);if(f.realModelActions){const wanted=moving&&f.stun<=0?(speed>3.2?'run':'walk'):'idle';const next=f.realModelActions[wanted]||f.realModelActions.walk||f.realModelActions.idle;if(next&&f.realModelCurrent!==wanted){const current=f.realModelActions[f.realModelCurrent];next.reset().play();if(current)current.crossFadeTo(next,.2,false);else next.fadeIn(.2);f.realModelCurrent=wanted}}if(moving&&f.stun<=0){f.phase+=dt*(7+speed*1.4)}const walk=Math.sin(f.phase),blend=moving?Math.min(1,speed/1.8):0;for(const limb of f.limbs){if(f.character==='짱아'){limb.legPivot.rotation.x=walk*.42*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-.25+walk*.58*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.28}else if(f.character==='흰둥이'){limb.legPivot.rotation.x=walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.12}else{limb.legPivot.rotation.x=walk*.72*blend*(limb.side===1?1:-1);limb.armPivot.rotation.x=-walk*.62*blend*(limb.side===1?1:-1);limb.armPivot.rotation.z=limb.side*-.12}}if(f.pushAnim>0){const p=Math.min(1,f.pushAnim/.38);for(const limb of f.limbs){if(limb.side===1){limb.armPivot.rotation.x=-1.35*(1-p*.25);limb.armPivot.rotation.z=-.12-p*.25}}}f.torsoPivot.rotation.z=THREE.MathUtils.lerp(f.torsoPivot.rotation.z,-f.vx*.055,.18);f.torsoPivot.rotation.x=THREE.MathUtils.lerp(f.torsoPivot.rotation.x,(f.baseTorsoX||0)+f.vz*.045,.18);f.torsoPivot.rotation.z+=Math.sin(f.phase*2)*.012*blend;f.headPivot.rotation.y=Math.sin(f.phase*.7)*.07;f.g.rotation.y=Math.atan2(f.faceX,f.faceZ);f.pushAnim=Math.max(0,f.pushAnim-dt)}
 function updateGameFrame(dt){if(!playing)return;holeTimer-=dt;if(holeWarning){holeWarningTime-=dt;const blink=Math.sin(performance.now()*.018)>0;holeWarning.panel.material.opacity=blink?.78:.12;holeWarning.g.visible=true;if(holeWarningTime<=0){const h=holeWarning;arena.remove(h.g);h.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});holeWarning=null;floorCutouts.push([h.x,h.z,h.w,h.d]);rebuildFloor();holes.push(hole(h.x,h.z,h.w,h.d));const opening=new THREE.Mesh(new THREE.PlaneGeometry(h.w-.08,h.d-.08),new THREE.MeshBasicMaterial({color:0x010204,side:THREE.DoubleSide,depthWrite:false}));opening.rotation.x=-Math.PI/2;opening.position.set(h.x,.145,h.z);arena.add(opening);const rim=new THREE.Mesh(new THREE.BoxGeometry(h.w+.34,.16,h.d+.34),new THREE.MeshBasicMaterial({color:0xff3b32}));rim.position.set(h.x,.075,h.z);arena.add(rim);holeTimer=8;toast('바닥이 무너졌어요! 구멍을 조심하세요!')}}else if(holeTimer<=0){beginHoleWarning();holeTimer=0}for(const gr of grinders)gr.g.rotation.y+=dt*8;
 for(const f of fighters){if(!f.alive)continue;if(f.spawnGrace>0)f.spawnGrace=Math.max(0,f.spawnGrace-dt);f.cool=Math.max(0,f.cool-dt);f.stun=Math.max(0,f.stun-dt);let mx=0,mz=0;if(f.remote){if((f.predictedKnockback||0)>0){f.predictedKnockback=Math.max(0,f.predictedKnockback-dt);f.vx*=Math.pow(.82,dt*60);f.vz*=Math.pow(.82,dt*60);f.vy-=19*dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.g.position.y=Math.max(0,f.g.position.y+f.vy*dt);if(f.g.position.y===0)f.vy=0;f.g.position.x=f.x;f.g.position.z=f.z}else{f.x=THREE.MathUtils.lerp(f.x,f.targetX??f.x,Math.min(1,dt*24));f.z=THREE.MathUtils.lerp(f.z,f.targetZ??f.z,Math.min(1,dt*24));f.g.position.x=f.x;f.g.position.z=f.z;f.g.position.y=THREE.MathUtils.lerp(f.g.position.y,f.targetY??0,Math.min(1,dt*12));if(f.targetFaceX!==undefined)f.faceX=THREE.MathUtils.lerp(f.faceX,f.targetFaceX,Math.min(1,dt*12));if(f.targetFaceZ!==undefined)f.faceZ=THREE.MathUtils.lerp(f.faceZ,f.targetFaceZ,Math.min(1,dt*12))}f.shadow.position.set(f.x,.035,f.z);const remoteHeight=Math.max(0,f.g.position.y);f.shadow.scale.setScalar(Math.max(.35,1-remoteHeight*.22));f.shadow.material.opacity=Math.max(.08,.34-remoteHeight*.07);animateBody(f,dt,(f.predictedKnockback||0)>0||Math.hypot((f.targetX??f.x)-f.x,(f.targetZ??f.z)-f.z)>.025);continue}else if(f.player){mx=(keys.d?1:0)-(keys.a?1:0)+mobileMoveX;mz=(keys.s?1:0)-(keys.w?1:0)+mobileMoveY;const l=Math.hypot(mx,mz);if(l){mx/=l;mz/=l}}else{const t=fighters.filter(other=>other!==f&&other.alive).sort((a,b)=>Math.hypot(a.x-f.x,a.z-f.z)-Math.hypot(b.x-f.x,b.z-f.z))[0];if(t){const dx=t.x-f.x,dz=t.z-f.z,d=Math.hypot(dx,dz)||1;if(d>AI_SHOVE_REACH){const dir=aiSafeDirection(f,t.x,t.z);mx=dir.x;mz=dir.z}else{f.faceX=dx/d;f.faceZ=dz/d;if(f.cool<=0&&Math.random()<dt*(.45+f.aiLevel*.45)){performPush(t,f.faceX,f.faceZ,f)}}}}
 if(f.stun<=0){const moveAccel=(f.player?25:(11+((f.aiLevel??1)*4)))*(f.moveMultiplier||1);f.vx+=mx*moveAccel*dt;f.vz+=mz*moveAccel*dt}const drag=Math.pow(.82,dt*60);f.vx*=drag;f.vz*=drag;const max=f.stun>0&&f.knockbackMax?f.knockbackMax:(f.player?7.1:(4.2+((f.aiLevel??1)*.55)))*(f.moveMultiplier||1),v=Math.hypot(f.vx,f.vz);if(v>max){f.vx=f.vx/v*max;f.vz=f.vz/v*max}f.x+=f.vx*dt;f.z+=f.vz*dt;for(const ob of mapObstacles){const dx=f.x-ob.x,dz=f.z-ob.z,dist=Math.hypot(dx,dz),min=ob.r+.48;const predictedHeight=Math.max(f.g.position.y, f.g.position.y+f.vy*dt-.5*19*dt*dt);if(predictedHeight>=(ob.height||1.5)+.08)continue;if(dist<min&&dist>.001){f.x=ob.x+dx/dist*min;f.z=ob.z+dz/dist*min;f.vx*=.35;f.vz*=.35}}if(Math.hypot(mx,mz)>.1){f.faceX=mx;f.faceZ=mz}else if(Math.hypot(f.vx,f.vz)>.3){f.faceX=f.vx;f.faceZ=f.vz}
