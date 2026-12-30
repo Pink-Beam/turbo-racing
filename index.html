@@ -480,8 +480,9 @@ function loadRealHumanModel(f){
   if(size.y>0)f.g.scale.setScalar(targetHeight/size.y);
   model.position.y-=bounds.min.y;
   f.g.add(model);
-  for(const child of f.g.children){if(child!==model){child.userData.hideForRealModel=true;child.visible=false}}
+  for(const child of f.g.children){if(child!==model&&child!==f.nameTag){child.userData.hideForRealModel=true;child.visible=false}}
   model.visible=true;f.realModel=model;f.realModelGltf=gltf;f.realModelAnimations=gltf.animations||[];
+  if(f.nameTag)f.nameTag.position.y=(targetHeight+.28)/(f.g.scale.y||1);
   if(f.shadow){f.shadow.scale.setScalar(Math.max(.72,targetHeight/2.05))}
   f.realModelMixer=new THREE.AnimationMixer(model);
   const findClip=words=>f.realModelAnimations.find(c=>words.some(w=>c.name.toLowerCase().includes(w)));
@@ -498,7 +499,7 @@ function attachHumanCombatActions(f){
  if(!f?.realModelMixer)return;
  f.realModelCombatActions={};
  const wanted=['push','punch','block','hit front','hit back','jump in place','knock down','death backward','death forward'];
- for(const name of wanted){const clip=humanAnimationClips[name];if(clip)f.realModelCombatActions[name]=f.realModelMixer.clipAction(clip)}
+ for(const name of wanted){const clip=humanAnimationClips[name]||Object.entries(humanAnimationClips).find(([clipName])=>clipName.includes(name))?.[1];if(clip)f.realModelCombatActions[name]=f.realModelMixer.clipAction(clip)}
 }
 function playHumanModelAction(f,name,lockSeconds=0,loop=false){
  const action=f.realModelCombatActions?.[name];if(!action)return false;
