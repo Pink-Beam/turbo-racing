@@ -230,6 +230,53 @@ function makeFighter(name,color,x,z,playerFlag=false){
    if(foot)ball(foot,pale,0,-.45,.19,.15,.07,.13);
   }
  }
+ // Human characters receive distinct anatomy and silhouettes, not just recolored outfits.
+ const humanProfiles={
+  '밸런스':{shoulder:.43,waist:.235,hip:.31,upperArm:.105,foreArm:.082,thigh:.125,calf:.095,leg:.39,neck:.095,foot:.17,torsoY:-.18,head:1},
+  '골리앗':{shoulder:.62,waist:.43,hip:.48,upperArm:.175,foreArm:.15,thigh:.205,calf:.17,leg:.36,neck:.14,foot:.23,torsoY:-.17,head:1.08},
+  '레슬러':{shoulder:.58,waist:.47,hip:.46,upperArm:.155,foreArm:.13,thigh:.19,calf:.145,leg:.34,neck:.12,foot:.22,torsoY:-.17,head:1.02},
+  '파워맨':{shoulder:.54,waist:.25,hip:.32,upperArm:.145,foreArm:.105,thigh:.155,calf:.12,leg:.43,neck:.105,foot:.19,torsoY:-.18,head:1},
+  '바위':{shoulder:.57,waist:.46,hip:.49,upperArm:.19,foreArm:.17,thigh:.205,calf:.19,leg:.32,neck:.15,foot:.24,torsoY:-.17,head:1.04},
+  '점프맨':{shoulder:.37,waist:.22,hip:.26,upperArm:.085,foreArm:.07,thigh:.105,calf:.075,leg:.45,neck:.085,foot:.16,torsoY:-.18,head:.96}
+ };
+ const anatomy=humanProfiles[name];
+ if(anatomy){
+  // Round the old block-like clothing panels into a more organic torso silhouette.
+  for(const mesh of torso.children){
+   if(mesh.isMesh&&mesh.geometry?.type==='BoxGeometry'){
+    const p=mesh.geometry.parameters,oldScale=mesh.scale.clone();
+    mesh.geometry.dispose();mesh.geometry=new THREE.SphereGeometry(1,24,18);
+    mesh.scale.set(p.width*.5*oldScale.x,p.height*.5*oldScale.y,p.depth*.5*oldScale.z);
+   }
+  }
+  // Neck, trapezius, chest and pelvis establish a different body shape per fighter.
+  capsule(torso,0xf0c5a4,0,.40,.005,anatomy.neck,.17);
+  ball(torso,color,0,.06,-.015,anatomy.shoulder,.27,.245);
+  ball(torso,color,0,-.29,.005,anatomy.waist,.25,.205);
+  ball(torso,color,0,-.49,.005,anatomy.hip,.19,.22);
+  for(const side of [-1,1]){
+   ball(torso,color,side*anatomy.shoulder*.79,.18,0,anatomy.upperArm*1.5,.18,.19);
+  }
+  // Separate upper/lower arm volumes, elbows, wrists and hands.
+  for(const limb of limbs){
+   const side=limb.side,arm=limb.armPivot,leg=limb.legPivot;
+   ball(arm,color,0,-.12,0,anatomy.upperArm*1.22,.16,.13);
+   ball(arm,0xf0c5a4,0,-.32,.025,anatomy.upperArm*.83,anatomy.upperArm*.83,anatomy.upperArm*.83);
+   capsule(arm,color,0,-.405,.012,anatomy.foreArm,.19);
+   ball(arm,0xf0c5a4,0,-.505,.055,anatomy.foreArm*1.22,anatomy.foreArm*.92,anatomy.foreArm*1.18);
+   // Legs vary in length, thigh volume and calf shape; boots/shoes are individually scaled.
+   ball(leg,color,0,-.105,0,anatomy.thigh,anatomy.leg*.48,anatomy.thigh*1.08);
+   ball(leg,0xf0c5a4,0,-.245,.015,anatomy.thigh*.78,anatomy.thigh*.78,anatomy.thigh*.78);
+   capsule(leg,color,0,-.355,.005,anatomy.calf,.22);
+   ball(leg,0xf0c5a4,0,-.465,.015,anatomy.calf*.78,anatomy.calf*.78,anatomy.calf*.78);
+   ball(leg,0x30313a,0,-.475,.115,anatomy.foot,anatomy.foot*.48,anatomy.foot*1.48);
+  }
+  // Facial structure: ears, nose and jaw make the head read as a person from the arena camera.
+  ball(headPivot,0xf0c5a4,-.345,.12,.02,.075,.115,.09);
+  ball(headPivot,0xf0c5a4,.345,.12,.02,.075,.115,.09);
+  ball(headPivot,0xe9ae8f,0,.085,.365,.052,.065,.075);
+  ball(headPivot,0xe8ad91,0,-.105,.11,.19,.11,.16);
+ }
  // Character-specific signature gear: layered accessories make every fighter readable at a glance.
  const ring=(parent,c,px,py,pz,r,tube,rx=0)=>{const m=part(parent,new THREE.TorusGeometry(r,tube,10,28),mat(c,.55),px,py,pz);m.rotation.x=rx;return m};
  const badgeShape=(parent,c,px,py,pz,r)=>part(parent,new THREE.DodecahedronGeometry(r,0),mat(c,.42),px,py,pz);
