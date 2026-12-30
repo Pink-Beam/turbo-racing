@@ -69,6 +69,8 @@ let W=32,D=24,halfW=W/2,halfD=D/2;
 let floorCutouts=[];
 const floorMeshes=[];
 let activeMapTheme={top:0x647786,side:0x243342,rough:.62,metal:.18};
+let activeMapFloorMaterial=floorMat;
+let activeMapFloorTexture=null;
 function slab(x,z,w,d){
  const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2;
  const xs=[x0,x1],zs=[z0,z1];
@@ -85,11 +87,13 @@ function slab(x,z,w,d){
   if(cut)continue;
   const fw=r-l,fd=b-t,fx=cx,fz=cz;
   const m=new THREE.Mesh(new THREE.BoxGeometry(fw,.65,fd),floorMat);m.position.set(fx,-.33,fz);m.receiveShadow=true;m.castShadow=true;arena.add(m);floorMeshes.push(m);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.02,fw-.025),.07,Math.max(.02,fd-.025)),mat(activeMapTheme.top,activeMapTheme.rough,activeMapTheme.metal));top.position.set(fx,.035,fz);top.receiveShadow=true;arena.add(top);floorMeshes.push(top);
+  const topGeometry=new THREE.BoxGeometry(Math.max(.02,fw-.025),.07,Math.max(.02,fd-.025));
+  const uv=topGeometry.attributes.uv;for(let k=0;k<uv.count;k++){uv.setXY(k,uv.getX(k)*Math.max(.45,fw/4),uv.getY(k)*Math.max(.45,fd/4))}
+  const top=new THREE.Mesh(topGeometry,activeMapFloorMaterial);top.position.set(fx,.035,fz);top.receiveShadow=true;top.castShadow=true;arena.add(top);floorMeshes.push(top);
  }
 }
 // Floor is deliberately split into sections, leaving real holes in the platform.
-function rebuildFloor(){for(const m of floorMeshes){arena.remove(m);m.geometry.dispose();if(m.material!==floorMat)m.material.dispose()}floorMeshes.length=0;slab(0,0,W,D)}
+function rebuildFloor(){for(const m of floorMeshes){arena.remove(m);m.geometry.dispose()}floorMeshes.length=0;slab(0,0,W,D)}
 function hole(x,z,w,d,showRim=true){const group=new THREE.Group();if(showRim){const rim=new THREE.Mesh(new THREE.BoxGeometry(w+.34,.18,d+.34),mapMat(activeMapTheme.glow,.3,.72,activeMapTheme.glow,.28));rim.position.y=.06;group.add(rim)}const voidBox=new THREE.Mesh(new THREE.BoxGeometry(w-.06,.08,d-.06),mat(0x020407,1));voidBox.position.y=-.28;group.add(voidBox);const visibleVoid=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,d-.08),new THREE.MeshBasicMaterial({color:0x020307,side:THREE.DoubleSide}));visibleVoid.rotation.x=-Math.PI/2;visibleVoid.position.y=.085;group.add(visibleVoid);const glow=new THREE.PointLight(activeMapTheme.glow,2.5,3);glow.position.set(0,-.1,0);group.add(glow);group.position.set(x,0,z);arena.add(group);mapObjects.push(group);return{x,z,w,d}}
 let holes=[];let mapObjects=[];let mapObstacles=[];const MAPS=[{holes:[[-8,-5,2.8,2.4],[8,5,2.8,2.4],[0,0,3.8,3.8]],grinders:[[-5,0],[5,0]],blocks:[[-10,0,'wall'],[10,0,'wall'],[0,-8,'crate'],[0,8,'crate'],[-5,6,'pillar'],[5,-6,'pillar']]},{holes:[[-9,5,3,2.5],[9,-5,3,2.5],[0,0,4,3]],grinders:[[-7,-3],[7,3],[0,8]],blocks:[[-4,5,'pillar'],[4,-5,'pillar'],[-11,0,'crate'],[11,0,'crate'],[0,-8,'wall']]},{holes:[[-7,-6,3,2],[7,6,3,2],[0,0,3,3]],grinders:[[-8,2],[8,-2]],blocks:[[-10,-5,'crate'],[10,5,'crate'],[-4,7,'wall'],[4,-7,'wall'],[-4,-2,'pillar'],[4,2,'pillar']]},{holes:[[-10,0,2.5,3],[10,0,2.5,3],[0,6,3,2]],grinders:[[-5,-5],[5,5]],blocks:[[-7,5,'pillar'],[7,-5,'pillar'],[-3,0,'rock'],[3,0,'rock'],[0,-7,'wall']]},{holes:[[-8,-5,3,2],[8,5,3,2],[0,0,3,3]],grinders:[[-6,4],[6,-4],[0,8]],blocks:[[-10,0,'container'],[-5,0,'container'],[5,0,'container'],[10,0,'container'],[0,-8,'crate']]},{holes:[[-9,5,2.5,2.5],[9,-5,2.5,2.5],[0,0,4,4]],grinders:[[-8,-4],[8,4]],blocks:[[-5,0,'pillar'],[5,0,'pillar'],[0,-8,'wall'],[0,8,'wall'],[-10,7,'crate'],[10,-7,'crate']]},{holes:[[-8,-6,3,2],[8,6,3,2],[0,0,3.5,3.5]],grinders:[[-6,2],[6,-2],[0,8]],blocks:[[-10,2,'container'],[10,-2,'container'],[-4,6,'crate'],[4,-6,'crate'],[-4,-3,'wall'],[4,3,'wall']]},{holes:[[-9,0,2.5,3],[9,0,2.5,3],[0,-6,3,2]],grinders:[[-5,5],[5,-5]],blocks:[[-6,-5,'crate'],[6,5,'crate'],[-3,2,'pillar'],[3,-2,'pillar'],[0,8,'wall']]},{holes:[[-7,-5,2.5,2.5],[7,5,2.5,2.5],[0,0,4,3]],grinders:[[-8,3],[8,-3],[0,8]],blocks:[[-10,-6,'pillar'],[10,6,'pillar'],[-5,0,'wall'],[5,0,'wall'],[0,-8,'crate']]},{holes:[[-10,-5,3,2],[10,5,3,2],[0,0,4,2.5]],grinders:[[-7,4],[7,-4]],blocks:[[-5,-6,'rock'],[5,6,'rock'],[-4,3,'wall'],[4,-3,'wall'],[-10,0,'pillar'],[10,0,'pillar']]}];
 const MAP_NAMES=['지옥의 심판대','용암 제련소','빙하의 무덤','고대 타락 신전','심해의 난파항','붕괴한 궤도기지','종말의 잿빛 도시','저주받은 유령선','네온 심연','천공의 단절교'];let selectedMapIndex=0;function renderMapPicker(id){const el=$(id);if(!el)return;el.innerHTML=MAP_NAMES.map((name,i)=>'<button type="button" class="map-card'+(selectedMapIndex===i?' active':'')+'" data-map-index="'+i+'"><span class="map-thumb map-thumb-'+i+'"></span><span><b>'+String(i+1).padStart(2,'0')+'. '+name+'</b><small class="map-card-desc">'+MAP_DESCRIPTIONS[i]+'</small></span></button>').join('');el.querySelectorAll('[data-map-index]').forEach(btn=>btn.onclick=()=>{selectedMapIndex=Number(btn.dataset.mapIndex);['singleMapPicker','waitingMapPicker','resultMapPicker'].forEach(renderMapPicker)})}
@@ -132,27 +136,83 @@ function mapBeam(root,a,b,radius,color,material=null){
 }
 function mapLight(root,x,y,z,color,intensity=24,distance=15){const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);root.add(light);return light}
 function mapArch(root,x,z,height,width,color,trim){
+ const outer=new THREE.Shape();
+ outer.moveTo(-width*.5,0);outer.lineTo(-width*.5,height*.68);
+ outer.quadraticCurveTo(-width*.5,height*.91,-width*.32,height*.92);
+ outer.quadraticCurveTo(0,height*1.24,width*.32,height*.92);
+ outer.quadraticCurveTo(width*.5,height*.91,width*.5,height*.68);
+ outer.lineTo(width*.5,0);outer.closePath();
+ const opening=new THREE.Path();
+ opening.moveTo(width*.34,0);opening.lineTo(width*.34,height*.65);
+ opening.quadraticCurveTo(width*.33,height*.79,0,height*.99);
+ opening.quadraticCurveTo(-width*.33,height*.79,-width*.34,height*.65);
+ opening.lineTo(-width*.34,0);opening.lineTo(width*.34,0);outer.holes.push(opening);
+ const stoneMat=mapMat(color,.84,.16),trimMat=mapMat(trim,.42,.66);
+ const archGeometry=new THREE.ExtrudeGeometry(outer,{depth:1.35,steps:1,bevelEnabled:true,bevelSegments:4,bevelSize:.11,bevelThickness:.12,curveSegments:16});
+ const arch=mapAdd(root,archGeometry,stoneMat,x,0,z-.675);
+ // Carved archivolt follows the pointed arch curve with a continuous raised molding.
+ const curvePoints=[new THREE.Vector3(-width*.43,.12,z-.76),new THREE.Vector3(-width*.43,height*.69,z-.76),new THREE.Vector3(-width*.34,height*.91,z-.76),new THREE.Vector3(0,height*1.19,z-.76),new THREE.Vector3(width*.34,height*.91,z-.76),new THREE.Vector3(width*.43,height*.69,z-.76),new THREE.Vector3(width*.43,.12,z-.76)];
+ const curve=new THREE.CatmullRomCurve3(curvePoints);
+ mapAdd(root,new THREE.TubeGeometry(curve,64,.085,10,false),trimMat,x,0,0);
+ const innerPoints=[new THREE.Vector3(-width*.34,.08,z-.8),new THREE.Vector3(-width*.34,height*.65,z-.8),new THREE.Vector3(0,height*.99,z-.8),new THREE.Vector3(width*.34,height*.65,z-.8),new THREE.Vector3(width*.34,.08,z-.8)];
+ mapAdd(root,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerPoints),48,.045,8,false),mapMat(trim,.34,.58,trim,.24),x,0,0);
+ // Carved inset panels, fluted side shafts and a sculpted crest.
  for(const side of [-1,1]){
-  mapBox(root,x+side*width*.43,height*.48,z,.72,height*.96,.82,color,.72,.32);
-  mapBox(root,x+side*width*.43,height*.86,z,.98,.24,1.05,trim,.35,.72);
-  mapBox(root,x+side*width*.43,height*.15,z,.95,.3,1.05,trim,.35,.72);
+  const px=x+side*width*.43;
+  mapColumn(root,px,z-.1,height*.82,color,trim,'heavy');
+  mapAdd(root,new THREE.BoxGeometry(.46,height*.25,.08),mapMat(trim,.5,.52),px,height*.55,z-.78);
+  mapAdd(root,new THREE.TorusGeometry(.16,.025,8,24),trimMat,px,height*.63,z-.86,Math.PI/2);
  }
- mapBox(root,x,height*.95,z,width,.52,1.08,color,.55,.5);
- mapBox(root,x,height*1.14,z,width*.62,.17,1.18,trim,.35,.78,0,0,0,trim);
+ mapAdd(root,new THREE.OctahedronGeometry(.45,2),mapMat(trim,.23,.72,trim,.58),x,height*1.12,z-.76,0,0,0,1.1,1.25,.6);
+ for(let side=-1;side<=1;side+=2)for(let i=0;i<5;i++){
+  const px=x+side*(width*.18+i*.18),py=height*.9-i*.11;
+  mapAdd(root,new THREE.SphereGeometry(.045,8,6),trimMat,px,py,z-.82);
+ }
+ return arch;
 }
 function mapColumn(root,x,z,height,color,trim,style='broken'){
  const radius=style==='heavy'?.92:.55;
- mapAdd(root,new THREE.CylinderGeometry(radius*.72,radius,height,10,1),mapMat(color,.78,.25),x,height/2,z);
- mapAdd(root,new THREE.CylinderGeometry(radius*1.2,radius*1.2,.22,10),mapMat(trim,.38,.72),x,.15,z);
- mapAdd(root,new THREE.CylinderGeometry(radius*1.12,radius*1.12,.2,10),mapMat(trim,.38,.72),x,height-.1,z);
- if(style==='broken'){mapAdd(root,new THREE.ConeGeometry(radius*.92,.6,7),mapMat(color,.86,.15),x,height+.28,z,.13,.27,.1)}
+ const profile=[
+  new THREE.Vector2(0,0),new THREE.Vector2(radius*.78,0),new THREE.Vector2(radius*1.04,.08),
+  new THREE.Vector2(radius*1.08,.22),new THREE.Vector2(radius*.82,.30),new THREE.Vector2(radius*.68,.43),
+  new THREE.Vector2(radius*.68,height*.72),new THREE.Vector2(radius*.82,height*.78),
+  new THREE.Vector2(radius*1.12,height*.82),new THREE.Vector2(radius*1.12,height*.9),
+  new THREE.Vector2(radius*.82,height*.93),new THREE.Vector2(radius*.76,height-.08),
+  new THREE.Vector2(radius*1.1,height),new THREE.Vector2(0,height)
+ ];
+ const pillar=mapAdd(root,new THREE.LatheGeometry(profile,32),mapMat(color,.78,.22),x,0,z);
+ const trimMat=mapMat(trim,.38,.72);
+ for(const y of [.18,height*.79,height*.9])mapAdd(root,new THREE.TorusGeometry(radius*(y<.3?1.02:1.1),.045,8,32),trimMat,x,y,z,Math.PI/2);
+ // Narrow recessed flutes make the column read as carved stone, not a plain cylinder.
+ const flutes=style==='heavy'?12:10;
+ for(let i=0;i<flutes;i++){
+  const a=i/flutes*Math.PI*2;
+  const pts=[new THREE.Vector3(x+Math.cos(a)*radius*.73,.42,z+Math.sin(a)*radius*.73),new THREE.Vector3(x+Math.cos(a)*radius*.75,height*.35,z+Math.sin(a)*radius*.75),new THREE.Vector3(x+Math.cos(a)*radius*.75,height*.68,z+Math.sin(a)*radius*.75),new THREE.Vector3(x+Math.cos(a)*radius*.9,height*.77,z+Math.sin(a)*radius*.9)];
+  mapAdd(root,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),18,.018,5,false),trimMat,0,0,0);
+ }
+ mapAdd(root,new THREE.CylinderGeometry(radius*1.34,radius*1.2,.16,32),trimMat,x,.1,z);
+ if(style==='broken'){
+  const cap=mapAdd(root,new THREE.IcosahedronGeometry(radius*.9,1),mapMat(color,.9,.08),x,height+.12,z,0,.2,0,1,.48,.9);
+  cap.rotation.z=.14;
+ }
+ return pillar;
 }
 function mapCrystal(root,x,y,z,height,color){
- const group=new THREE.Group();group.position.set(x,y,z);root.add(group);
- mapAdd(group,new THREE.ConeGeometry(.48,height,6),mapMat(color,.16,.38,color,.85),0,height*.5,0,.09,0,.14);
- mapAdd(group,new THREE.ConeGeometry(.22,height*.65,5),mapMat(0xc9f7ff,.12,.42,color,.55),.31,height*.32,.1,-.06,0,-.18);
- mapAdd(group,new THREE.OctahedronGeometry(.18,1),mapMat(0xffffff,.1,.3,color,.9),0,height+.1,0);
+ const geometry=new THREE.IcosahedronGeometry(1,2);
+ const pos=geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const px=pos.getX(i),py=pos.getY(i),pz=pos.getZ(i);
+  const n=1+.13*Math.sin(px*12+py*7+pz*8)+.07*Math.cos(py*17+pz*11);
+  pos.setXYZ(i,px*n*.43,py*n*height*.58,pz*n*.43);
+ }
+ geometry.computeVertexNormals();
+ const crystalMat=mapMat(color,.17,.42,color,.9);
+ const crystal=mapAdd(root,geometry,crystalMat,x,y+height*.5,z,.02,0,.04,1,1,1);
+ mapAdd(root,new THREE.ConeGeometry(.23,height*.36,7),mapMat(0xe7fbff,.11,.38,color,.55),x+.27,y+height*.25,z+.12,-.06,0,-.18);
+ mapAdd(root,new THREE.OctahedronGeometry(.22,1),mapMat(0xffffff,.12,.24,color,.72),x,y+height+.05,z);
+ return crystal;
 }
+
 function mapTorch(root,x,y,z,color){
  mapAdd(root,new THREE.CylinderGeometry(.08,.13,.65,8),mapMat(0x312521,.8,.3),x,y-.32,z);
  const flame=mapAdd(root,new THREE.ConeGeometry(.17,.58,7),mapMat(color,.25,.05,color,1.8),x,y+.22,z);
@@ -167,23 +227,92 @@ function mapChain(root,a,b,r=.065,color=0x5d6066){
  return links
 }
 function mapFloatingRock(root,x,y,z,scale,color){
- const rock=mapAdd(root,new THREE.DodecahedronGeometry(1,2),mapMat(color,.95,.04),x,y,z,.1,Math.random()*Math.PI,Math.random()*.4,scale,scale*.72,scale);
+ const geometry=new THREE.IcosahedronGeometry(1,3),pos=geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const px=pos.getX(i),py=pos.getY(i),pz=pos.getZ(i);
+  const noise=1+.11*Math.sin(px*13+py*8)*Math.cos(pz*11)+.055*Math.sin(py*19+pz*7);
+  pos.setXYZ(i,px*noise,py*noise,pz*noise);
+ }
+ geometry.computeVertexNormals();
+ const rock=mapAdd(root,geometry,mapMat(color,.96,.03),x,y,z,.1,Math.random()*Math.PI,Math.random()*.4,scale,scale*.72,scale);
  mapAnimators.push((dt,t)=>{rock.rotation.y+=dt*.12});
+ return rock;
 }
 function mapRubble(root,x,z,scale,color){
- for(let i=0;i<4;i++){const a=i*Math.PI*.5+Math.random()*.2,r=.35+Math.random()*.5;mapAdd(root,new THREE.DodecahedronGeometry(r,0),mapMat(color,.94,.05),x+Math.cos(a)*scale*.45,.13+Math.random()*.18,z+Math.sin(a)*scale*.45,Math.random(),Math.random(),Math.random(),scale,scale*.55,scale*.8)}
+ for(let i=0;i<5;i++){
+  const a=i*Math.PI*.4+Math.random()*.2,r=.25+Math.random()*.55,sz=.18+Math.random()*.18;
+  const geo=new THREE.IcosahedronGeometry(1,1);const p=geo.attributes.position;
+  for(let k=0;k<p.count;k++){const n=1+.12*Math.sin(p.getX(k)*11+p.getY(k)*13);p.setXYZ(k,p.getX(k)*n,p.getY(k)*n,p.getZ(k)*n)}
+  geo.computeVertexNormals();
+  mapAdd(root,geo,mapMat(color,.94,.04),x+Math.cos(a)*scale*.45,.13+Math.random()*.2,z+Math.sin(a)*scale*.45,Math.random(),Math.random(),Math.random(),scale*(.65+Math.random()*.35),scale*.55,scale*(.65+Math.random()*.35));
+ }
 }
+
 function mapSetBackground(index,theme){
  scene.background.setHex(theme.sky);scene.fog.color.setHex(theme.fog);scene.fog.near=theme.near;scene.fog.far=theme.far;
  activeMapTheme=theme;floorMat.color.setHex(theme.side);floorMat.roughness=theme.rough;floorMat.metalness=theme.metal;
+ if(activeMapFloorMaterial&&activeMapFloorMaterial!==floorMat){activeMapFloorMaterial.map?.dispose();activeMapFloorMaterial.bumpMap?.dispose();activeMapFloorMaterial.dispose()}
+ activeMapFloorMaterial=makeMapFloorMaterial(index,theme);
  mapHemisphere.color.setHex(theme.sun);mapHemisphere.groundColor.setHex(theme.side);mapHemisphere.intensity=index===0?1.9:2.25;
  sun.color.setHex(theme.sun);sun.intensity=theme.sunPower;fill.color.setHex(theme.glow);fill.intensity=theme.fillPower;
+}
+function mapBuildMountainRidge(root,theme,axis,offset,index){
+ const segments=48,rows=8,length=axis==='back'?52:42,depth=axis==='back'?7:7;
+ const vertices=[],indices=[];
+ const peak=(u)=>{
+  const n=Math.sin(u*19+index*2.3)*.5+Math.sin(u*43+index*5.1)*.22+Math.cos(u*9+index)*.28;
+  return 8+Math.max(0,n+1)*4.3+(Math.sin(u*4+index)*.5+.5)*3.2;
+ };
+ for(let r=0;r<=rows;r++)for(let i=0;i<=segments;i++){
+  const u=i/segments-.5,t=r/rows,h=peak(i/segments);
+  const jag=(Math.sin(i*13.7+index)*.14+Math.cos(i*4.4)*.12)*t;
+  const y=-4+(h+4)*t+jag;
+  const along=u*length;
+  if(axis==='back')vertices.push(along,y,offset-t*depth);
+  else vertices.push(offset-t*depth,y,along);
+ }
+ for(let r=0;r<rows;r++)for(let i=0;i<segments;i++){
+  const a=r*(segments+1)+i,b=a+1,c=a+segments+1,d=c+1;
+  indices.push(a,c,b,b,c,d);
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setIndex(indices);geo.computeVertexNormals();
+ const material=mapMat(theme.side,.96,.04);
+ const mountain=new THREE.Mesh(geo,material);mountain.receiveShadow=true;mountain.castShadow=true;root.add(mountain);
+ // Ledge strata: thin uneven shelves break the silhouette and catch side light.
+ for(let i=0;i<18;i++){
+  const u=i/18-.5,along=u*length,h=peak(i/18),y=h*(.52+(i%3)*.11)-1;
+  if(axis==='back')mapBeam(root,[along-1,y,offset-2],[along+1.2,y+.22,offset-2.8],.18,theme.top,mapMat(theme.top,.95,.02));
+  else mapBeam(root,[offset-2,y,along-1],[offset-2.8,y+.22,along+1.2],.18,theme.top,mapMat(theme.top,.95,.02));
+ }
+}
+function buildDistantLandforms(root,theme,index){
+ // Raised, irregular cliff silhouettes surround the platform without enclosing its open edges.
+ mapBuildMountainRidge(root,theme,'back',-21,index);
+ mapBuildMountainRidge(root,theme,'side',-19,index+1);
+ mapBuildMountainRidge(root,theme,'side',19,index+2);
+ const rearMat=mapMat(theme.side,.98,.03);
+ for(const side of [-1,1])for(let i=0;i<9;i++){
+  const x=side*(19+i*.72),h=6+(i%4)*2.7,z=-19-(i%3)*2;
+  const geo=new THREE.IcosahedronGeometry(1,2),p=geo.attributes.position;
+  for(let k=0;k<p.count;k++){const n=1+.13*Math.sin(p.getX(k)*9+p.getY(k)*8);p.setXYZ(k,p.getX(k)*n,p.getY(k)*n,p.getZ(k)*n)}
+  geo.computeVertexNormals();
+  mapAdd(root,geo,rearMat,x,h*.5,z,0,0,side*.12,2.2,h,2.5);
+ }
+ // Distant skyline silhouettes and hanging chains create layered depth beyond the arena.
+ if(theme.style==='hell'||theme.style==='ruins'||theme.style==='canyon'){
+  for(let i=0;i<13;i++){
+   const x=-25+i*4.1,h=6+(i%5)*2.3;
+   mapColumn(root,x,-27,h,theme.side,theme.glow,'broken');
+   if(i%3===0)mapChain(root,[x-2,h*.9,-26],[x+2,2,-23],.045,theme.top);
+  }
+ }
 }
 function buildMapEnvironment(index,theme){
  mapAnimators=[];
  const root=new THREE.Group();root.name='map-environment-'+index;arena.add(root);mapObjects.push(root);
  const edgeMat=mapMat(theme.metal>.5?0x202a35:theme.side,.62,theme.metal);
  const trimMat=mapMat(theme.glow,.28,.7,theme.glow,.8);
+ buildDistantLandforms(root,theme,index);
  // Recessed luminous perimeter strips and beveled corner plates: the arena remains open and fall-through.
  for(const [x,z,w,d] of [[0,-11.82,31.6,.12],[0,11.82,31.6,.12],[-15.82,0,.12,23.6],[15.82,0,.12,23.6]]){
   mapBox(root,x,-.012,z,w,.045,d,theme.glow,.3,.65,0,0,0,theme.glow);
