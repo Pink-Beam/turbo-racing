@@ -1,0 +1,72 @@
+name: Vendor 3D character assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/vendor-3d-assets.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-3d-assets
+  cancel-in-progress: false
+
+jobs:
+  download-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download licensed GLB character and animation assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/models
+          download() {
+            local path="$1"
+            local name="$2"
+            echo "Downloading $name"
+            curl --fail --location --silent --show-error --retry 4 --retry-all-errors \
+              --connect-timeout 20 --max-time 240 \
+              "https://characters.vinish.dev/${path}" \
+              --output "assets/models/${name}"
+            python - "assets/models/${name}" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          data = p.read_bytes()
+          if len(data) < 12 or data[:4] != b"glTF":
+              raise SystemExit(f"Invalid GLB file: {p} ({len(data)} bytes)")
+          print(f"Verified {p}: {len(data):,} bytes")
+          PY
+          }
+          download h1-base-bodies/man-average.glb man-average.glb
+          download h1-base-bodies/man-heavy.glb man-heavy.glb
+          download h1-base-bodies/woman-athletic.glb woman-athletic.glb
+          download h1-base-bodies/man-athletic.glb man-athletic.glb
+          download h1-base-bodies/man-tall.glb man-tall.glb
+          download h1-base-bodies/woman-heavy.glb woman-heavy.glb
+          download h1-base-bodies/woman-short.glb woman-short.glb
+          download h1-base-bodies/woman-slim.glb woman-slim.glb
+          download vd-humanoid/a6-actions.glb a6-actions.glb
+          download vd-humanoid/a7-unarmed-combat.glb a7-unarmed-combat.glb
+          download vd-humanoid/a4-jumps-climbing.glb a4-jumps-climbing.glb
+
+      - name: Commit assets to the game repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/*.glb
+          if git diff --cached --quiet; then
+            echo "All model assets are already up to date."
+            exit 0
+          fi
+          git commit -m "Vendor licensed 3D character and animation assets"
+          git push origin HEAD:main
